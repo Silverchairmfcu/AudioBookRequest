@@ -7,11 +7,12 @@
 
 {% set book = book_with_requests.book %}
 {% set already_requested = book_with_requests.already_requested %}
+{% set done = book.fulfilled or already_requested %}
 
-<div class="book-card flex flex-col">
-    <div class="relative w-32 h-32 sm:w-40 sm:h-40 rounded-md overflow-hidden shadow shadow-black items-center justify-center flex">
+<div class="book-card flex flex-col gap-2">
+    <div class="book-cover relative flex w-full aspect-square items-center justify-center">
         {% if book.cover_image %}
-            <img class="object-cover w-full h-full cursor-pointer hover:scale-110 transition-transform duration-500 ease-in-out"
+            <img class="object-cover w-full h-full cursor-pointer"
                  height="128"
                  width="128"
                  src="{{ book.cover_image }}"
@@ -23,22 +24,28 @@
                     <img src="{{ book.cover_image }}" alt="{{ book.title }}" />
                 </div>
                 <form method="dialog" class="modal-backdrop">
-                    <button aria-label="Close">close</button>
+                    <button aria-label="Close">
+                        close
+                    </button>
                 </form>
             </dialog>
         {% else %}
-            <icons.PhotoOff />
+            <div class="cover-placeholder flex h-full w-full items-center justify-center">
+                <icons.PhotoOff />
+            </div>
         {% endif %}
         <!-- Request Button -->
-        <button class="absolute top-0 right-0 rounded-none rounded-bl-md btn-sm btn btn-square items-center justify-center flex {% if book.fulfilled or already_requested %}btn-ghost bg-success text-neutral/20{% else %}btn-info{% endif %}"
+        <button class="request-btn absolute right-2 top-2 {% if done %}is-done{% endif %}"
                 hx-post="{{ base_url }}/request/hx-add/{{ book.asin }}"
                 hx-vals='{"region": "{{ region }}"}'
                 hx-disabled-elt="this"
                 hx-target="closest .book-card"
                 hx-swap="outerHTML"
                 hx-on:click="this.disabled = true;"
-                {% if book.fulfilled or already_requested %}disabled{% endif %}>
-            {% if book.fulfilled or already_requested %}
+                title="{% if done %}Already requested{% else %}Request audiobook{% endif %}"
+                aria-label="{% if done %}Already requested{% else %}Request audiobook{% endif %}"
+                {% if done %}disabled{% endif %}>
+            {% if done %}
                 <span>
                     <icons.Checkmark />
                 </span>
@@ -57,30 +64,30 @@
     </div>
     <!-- Book Info -->
     {% if book.asin %}
-        <a class="text-sm text-primary font-bold pt-1 line-clamp-2"
+        <a class="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-base-content transition-colors duration-150 hover:text-primary"
            title="{{ book.title }}"
            target="_blank"
            href="https://audible{{ audible_regions[region] }}/pd/{{ book.asin }}?ipRedirectOverride=true">
             {{ book.title }}
         </a>
     {% else %}
-        <div class="text-sm text-primary font-bold pt-1 line-clamp-2"
+        <div class="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-base-content"
              title="{{ book.title }}">
             {{ book.title }}
         </div>
     {% endif %}
     {% if book.subtitle %}
-        <div class="opacity-60 font-semibold text-xs line-clamp-1"
+        <div class="-mt-1 line-clamp-1 text-xs font-medium opacity-55"
              title="{{ book.subtitle }}">
             {{ book.subtitle }}
         </div>
     {% endif %}
-    <div class="text-xs font-semibold line-clamp-1"
+    <div class="line-clamp-1 text-xs font-medium text-base-content/70"
          title="Authors: {{ book.authors | join(", ") }}">
         {% for author in book.authors[:2] %}
             <a href="{{ base_url }}/search?q={{ author }}"
                title="Search for {{ author }}"
-               class="hover:underline">
+               class="hover:text-primary hover:underline">
                 {{ author }}
             {{- "," if loop.index < book.authors | length and loop.index < 2 else "" -}}</a>
         {% endfor %}
@@ -90,8 +97,8 @@
     </div>
     <!-- Runtime -->
     {% if book.runtime_length_hrs %}
-        <div class="text-xs opacity-60 mt-1">
-            {{ book.runtime_length_hrs }}h
+        <div class="-mt-1 text-[11px] font-medium tabular-nums text-base-content/45">
+            {{ book.runtime_length_hrs }}h listen
         </div>
     {% endif %}
 </div>

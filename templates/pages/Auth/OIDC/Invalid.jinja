@@ -3,21 +3,25 @@
 #}
 
 <BaseLayout hide_navbar title="Invalid OIDC Settings">
-<div class="h-screen w-full flex items-center justify-center">
-    <div class="card flex flex-col gap-4 max-w-[20rem]">
-        <h1 class="text-2xl font-bold text-center">
+<div class="auth-shell">
+    <div class="auth-card flex flex-col items-center gap-4 text-center">
+        <span class="brand-mark scale-125">
+            <icons.Logo />
+        </span>
+        <h1 class="text-2xl font-bold tracking-tight">
             Invalid OIDC Settings
         </h1>
-        <p>
+        <p class="text-sm opacity-70">
             The OIDC configuration is invalid!
         </p>
-        <p>
+        <p class="w-full break-words rounded-xl border border-error/30 bg-error/10 px-3 py-2 text-xs">
             Error: <span class="font-mono text-error">{{ error }}</span>
         </p>
-        <p>
-            Click the button below to log in with a root admin account as a backup:
+        <p class="text-sm opacity-70">
+            Log in with a root admin account as a backup:
         </p>
-        <a class="btn" href="{{ base_url }}/login?backup=1">Backup Login</a>
+        <a class="btn btn-primary w-full rounded-full"
+           href="{{ base_url }}/login?backup=1">Backup Login</a>
     </div>
 </div>
 </BaseLayout>

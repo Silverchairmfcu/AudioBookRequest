@@ -14,13 +14,13 @@
     </p>
 {% endif %}
 <form id="create-user-form"
-      class="flex flex-col gap-2"
+      class="settings-card flex flex-col gap-4"
       hx-post="{{ base_url }}/settings/users/hx-add"
       hx-target="#user-list"
       hx-on::after-request="if (event.detail.successful && event.detail.target?.id === 'user-list') this.reset()"
       hx-swap="outerHTML"
       hx-disabled-elt="#submit">
-    <h2 class="text-lg">
+    <h2 class="text-lg font-semibold">
         Create user
     </h2>
     <label for="username">

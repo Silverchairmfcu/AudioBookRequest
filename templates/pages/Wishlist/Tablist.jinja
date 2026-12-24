@@ -3,32 +3,39 @@
     counts: WishlistCounts,
 #}
 
-<div id="tablist" hx-swap-oob="True" role="tablist" class="tabs tabs-box">
+<div id="tablist"
+     hx-swap-oob="True"
+     role="tablist"
+     aria-label="Wishlist views"
+     class="segmented">
     <a preload
        href="{{ base_url }}/wishlist"
        role="tab"
-       class="tab {% if page=='wishlist' %}tab-active{% endif %} relativ">
+       aria-selected="{{ 'true' if page=='wishlist' else 'false' }}"
+       class="segmented-item">
         Requests
-        <p class="absolute badge badge-xs right-0 top-0">
+        <span class="segmented-count">
             {{ counts.requests }}
-        </p>
+        </span>
     </a>
     <a preload
        href="{{ base_url }}/wishlist/fulfilled"
        role="tab"
-       class="tab {% if page=='fulfilled' %}tab-active{% endif %}">
+       aria-selected="{{ 'true' if page=='fulfilled' else 'false' }}"
+       class="segmented-item">
         Fulfilled
-        <p class="absolute badge badge-xs right-0 top-0">
+        <span class="segmented-count">
             {{ counts.fulfilled }}
-        </p>
+        </span>
     </a>
     <a preload
        href="{{ base_url }}/wishlist/manual"
        role="tab"
-       class="tab {% if page=='manual' %}tab-active{% endif %}">
+       aria-selected="{{ 'true' if page=='manual' else 'false' }}"
+       class="segmented-item">
         Manual
-        <p class="absolute badge badge-xs right-0 top-0">
+        <span class="segmented-count">
             {{ counts.manual }}
-        </p>
+        </span>
     </a>
 </div>

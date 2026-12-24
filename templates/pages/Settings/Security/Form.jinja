@@ -13,13 +13,13 @@
     force_login_type: LoginTypeEnum | None,
 #}
 
-<form class="flex flex-col gap-2"
+<form class="settings-card flex flex-col gap-4"
       hx-post="{{ base_url }}/settings/security/hx-update"
       hx-disabled-elt="#save-button"
       hx-target="this"
       x-data="{ loginType: '{{ login_type.value }}' }">
 
-    <h2 class="text-lg">
+    <h2 class="text-lg font-semibold">
         Login/Security
     </h2>
     <label for="login-type">

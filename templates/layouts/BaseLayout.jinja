@@ -6,7 +6,7 @@
 #}
 
 <!DOCTYPE html>
-<html lang="en" data-theme="garden">
+<html lang="en" data-theme="light">
     <head>
         <meta charset="UTF-8" />
 
@@ -17,47 +17,51 @@
               content="AudioBookRequest - Your platform for managing audiobook requests." />
         <meta name="keywords"
               content="audiobooks, requests, wishlist, search, settings" />
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color"
+              content="#f5f5f7"
+              media="(prefers-color-scheme: light)" />
+        <meta name="theme-color"
+              content="#000000"
+              media="(prefers-color-scheme: dark)" />
+
+        <script>
+            // Resolve the theme before first paint to avoid a flash of the wrong palette.
+            const setTheme = theme => {
+                if (!theme) {
+                    theme = localStorage.getItem("theme");
+                    if (!theme) {
+                        theme = window.matchMedia("(prefers-color-scheme: dark)")
+                            .matches ?
+                            "dark" :
+                            "light";
+                    }
+                }
+                const isDark = theme === "dark";
+                const root = document.documentElement;
+                root.setAttribute("data-theme", isDark ? "dark" : "light");
+                root.classList.toggle("dark", isDark);
+                root.style.colorScheme = isDark ? "dark" : "light";
+                if (theme !== "system") {
+                    localStorage.setItem("theme", isDark ? "dark" : "light");
+                }
+            };
+            const toggleTheme = () => {
+                const isDark = document.documentElement.classList.contains("dark");
+                setTheme(isDark ? "light" : "dark");
+            };
+            if (!localStorage.getItem("theme")) {
+                setTheme("system");
+            } else {
+                setTheme();
+            }
+        </script>
 
         <link rel="stylesheet"
               href="{{ base_url }}/static/globals.css?v={{ version }}" />
         <script src="{{ base_url }}/static/htmx.js?v={{ version }}"></script>
         <script defer src="{{ base_url }}/static/htmx-preload.js?v={{ version }}"></script>
-        <script>
-            const setTheme = theme => {
-                if (!theme) {
-                    theme = localStorage.getItem("theme");
-                    if (!theme) {
-                        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ?
-                            "night" :
-                            "nord";
-                    }
-                }
-                document.documentElement.setAttribute("data-theme", theme);
-                localStorage.setItem("theme", theme);
-                if (theme === "night") {
-                    for (const elem of document.getElementsByClassName(
-                            "light-dark-toggle",
-                        )) {
-                        elem.classList.add("DARKCLASS");
-                        document.documentElement.classList.add("dark");
-                    }
-                } else {
-                    for (const elem of document.getElementsByClassName(
-                            "light-dark-toggle",
-                        )) {
-                        elem.classList.remove("DARKCLASS");
-                        document.documentElement.classList.remove("dark");
-                    }
-                }
-            };
-            const toggleTheme = () => {
-                const theme = document.documentElement.getAttribute("data-theme");
-
-                const newTheme = theme === "nord" ? "night" : "nord";
-                setTheme(newTheme);
-            };
-        </script>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="apple-touch-icon"
               sizes="180x180"
               href="{{ base_url }}/static/apple-touch-icon.png?v={{ version }}" />
@@ -79,82 +83,147 @@
         <js.Toast />
 
     </head>
-    <body class="w-screen flex flex-col overflow-x-hidden {% if full_height %}overflow-hidden{% else %}min-h-screen{% endif %}"
+    <body class="flex min-h-screen flex-col overflow-x-hidden {% if full_height %}overflow-hidden{% endif %}"
           {% if full_height %}style="height: 100vh; height: 100dvh; overflow: hidden"{% endif %}
           hx-ext="preload">
 
         <ToastBlock init />
 
-        <script>
-            // execute the script once here (to have it run on all pages), and once when the button loads below in the navbar
-            setTheme();
-        </script>
         {% if not hide_navbar %}
-            <header class="shadow-lg">
-                <nav class="navbar">
-                    <div class="flex-1">
-                        <a preload
-                           href="{{ base_url }}/"
-                           class="btn btn-ghost text-lg hidden sm:inline-flex">
-                            AudioBookRequest
-                        </a>
-                        <a preload
-                           href="{{ base_url }}/"
-                           class="btn btn-ghost text-lg sm:hidden">
-                            ABR
+            <header class="app-header sticky top-0 z-40">
+                <nav class="mx-auto flex h-14 w-full max-w-7xl items-center gap-1 px-3 sm:h-16 sm:px-6">
+                    <a preload
+                       href="{{ base_url }}/"
+                       class="flex items-center gap-2 rounded-full py-1 pr-2 text-[15px] font-semibold tracking-tight"
+                       aria-label="AudioBookRequest home">
+                        <span class="brand-mark">
+                            <icons.Logo />
+                        </span>
+                        <span class="hidden sm:inline">AudioBookRequest</span>
+                        <span class="sm:hidden">ABR</span>
+                    </a>
+                    <div class="ml-3 hidden items-center gap-0.5 md:flex">
+                        <a preload href="{{ base_url }}/" data-nav="home" class="nav-link">
+                            Discover
                         </a>
                         <a preload
                            href="{{ base_url }}/search"
-                           class="btn btn-ghost btn-square"
-                           title="Search">
-                            <icons.Search />
+                           data-nav="search"
+                           class="nav-link">
+                            Search
                         </a>
                         <a preload
                            href="{{ base_url }}/wishlist"
-                           class="btn btn-ghost btn-square group relative"
-                           title="Wishlist">
-                            <span class="opacity-0 group-hover:opacity-100 absolute left-2 top-2 transition-opacity duration-500">
-                                <icons.GiftSolid />
-                            </span>
-                            <span class="opacity-100 group-hover:opacity-0 absolute left-2 top-2 transition-opacity duration-500">
-                                <icons.Gift />
-                            </span>
+                           data-nav="wishlist"
+                           class="nav-link">
+                            Wishlist
                         </a>
                     </div>
-                    <div class="flex-none flex pr-4">
-                        <button class="btn btn-ghost btn-square light-dark-toggle"
-                                onclick="toggleTheme()">
-                            <script>
-                                setTheme();
-                            </script>
-                            <span class="theme-dark svg-dark">
-                                <icons.Moon />
-                            </span>
-                            <span class="theme-light svg-light">
+                    <div class="ml-auto flex items-center gap-0.5">
+                        <a preload
+                           href="{{ base_url }}/search"
+                           class="icon-btn md:hidden"
+                           title="Search"
+                           aria-label="Search">
+                            <icons.Search />
+                        </a>
+                        <button type="button"
+                                class="icon-btn light-dark-toggle"
+                                onclick="toggleTheme()"
+                                title="Toggle theme"
+                                aria-label="Toggle color theme">
+                            <span class="theme-light">
                                 <icons.Sun />
+                            </span>
+                            <span class="theme-dark">
+                                <icons.Moon />
                             </span>
                         </button>
                         {% if user.can_logout() %}
                             <button hx-post="{{ base_url }}/auth/logout"
-                                    class="btn btn-ghost btn-square"
-                                    title="Logout">
+                                    class="icon-btn hidden sm:inline-flex"
+                                    title="Logout"
+                                    aria-label="Logout">
                                 <icons.DoorExit />
                             </button>
                         {% endif %}
                         <a preload
                            href="{{ base_url }}/settings/account"
-                           class="btn btn-ghost btn-square group"
-                           title="Settings">
-                            <span class="group-hover:rotate-90 transition-all duration-500 ease-in-out">
-                                <icons.Settings />
-                            </span>
+                           class="icon-btn hidden lg:inline-flex"
+                           title="Settings"
+                           aria-label="Settings">
+                            <icons.Settings />
                         </a>
                     </div>
                 </nav>
             </header>
+
+            <nav class="tabbar lg:hidden" aria-label="Primary">
+                <a preload href="{{ base_url }}/" data-nav="home" class="tabbar-item">
+                    <icons.Home />
+                    <span>Discover</span>
+                </a>
+                <a preload
+                   href="{{ base_url }}/search"
+                   data-nav="search"
+                   class="tabbar-item">
+                    <icons.Search />
+                    <span>Search</span>
+                </a>
+                <a preload
+                   href="{{ base_url }}/wishlist"
+                   data-nav="wishlist"
+                   class="tabbar-item">
+                    <icons.Gift />
+                    <span>Wishlist</span>
+                </a>
+                <a preload
+                   href="{{ base_url }}/settings/account"
+                   data-nav="settings"
+                   class="tabbar-item">
+                    <icons.Settings />
+                    <span>Settings</span>
+                </a>
+            </nav>
         {% endif %}
 
-        {{ content }}
+        <main class="flex min-h-0 flex-1 flex-col {% if not hide_navbar %}app-main{% endif %}">
+            {{ content }}
+        </main>
+
+        {% if not hide_navbar %}
+            <script>
+                const scrollRail = (id, direction) => {
+                    const rail = document.getElementById(id);
+                    if (!rail) return;
+                    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)")
+                        .matches;
+                    rail.scrollBy({
+                        left: direction * Math.round(rail.clientWidth * 0.8),
+                        behavior: reduce ? "auto" : "smooth",
+                    });
+                };
+                (() => {
+                    const path = window.location.pathname
+                        .replace({{ base_url | tojson }}, "")
+                        .replace(/^\/+/, "") || "";
+                    const section = path === "" ?
+                        "home" :
+                        path.startsWith("search") ?
+                        "search" :
+                        path.startsWith("wishlist") ?
+                        "wishlist" :
+                        path.startsWith("settings") ?
+                        "settings" :
+                        "";
+                    for (const link of document.querySelectorAll("[data-nav]")) {
+                        if (link.dataset.nav === section) {
+                            link.setAttribute("aria-current", "page");
+                        }
+                    }
+                })();
+            </script>
+        {% endif %}
 
     </body>
 </html>

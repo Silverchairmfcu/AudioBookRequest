@@ -4,7 +4,7 @@
 #}
 
 <form id="indexer-select"
-      class="flex flex-col gap-2"
+      class="flex flex-col gap-3 pt-2"
       x-data="{ selectedIndexers: [{{ selected_indexers|join(",") }}].sort(), indexers: {{ indexers.json_string }} }"
       hx-put="{{ base_url }}/settings/prowlarr/hx-indexers"
       hx-disabled-elt="#indexer-submit-button"

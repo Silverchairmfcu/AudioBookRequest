@@ -5,17 +5,87 @@
     fill: bool = False,
 #}
 
+{% set nav_groups = [
+    {
+        "label": "General",
+        "links": [
+            {
+                "id": "account",
+                "href": "/settings/account",
+                "label": "Account"
+            },
+            {
+                "id": "users",
+                "href": "/settings/users",
+                "label": "Users"
+            }
+        ]
+    },
+    {
+        "label": "Library",
+        "links": [
+            {
+                "id": "prowlarr",
+                "href": "/settings/prowlarr",
+                "label": "Prowlarr / Chaptarr"
+            },
+            {
+                "id": "audiobookshelf",
+                "href": "/settings/audiobookshelf",
+                "label": "Audiobookshelf"
+            },
+            {
+                "id": "download",
+                "href": "/settings/download",
+                "label": "Download"
+            },
+            {
+                "id": "indexers",
+                "href": "/settings/indexers",
+                "label": "Indexers"
+            }
+        ]
+    },
+    {
+        "label": "System",
+        "links": [
+            {
+                "id": "notifications",
+                "href": "/settings/notifications",
+                "label": "Notifications"
+            },
+            {
+                "id": "security",
+                "href": "/settings/security",
+                "label": "Security"
+            },
+            {
+                "id": "logs",
+                "href": "/settings/logs",
+                "label": "Logs"
+            }
+        ]
+    }
+] %}
+
 <BaseLayout title={{ title }} user={{ user }} full_height={{ fill }}>
 
 {% if version %}
-    <button class="fixed bottom-4 right-4 font-mono text-xs font-semibold text-neutral/80 dark:text-neutral-content/80 underline cursor-pointer z-50"
+    <button class="fixed bottom-20 right-3 z-40 cursor-pointer rounded-full border border-base-content/10 bg-base-200/80 px-2.5 py-1 font-mono text-[11px] font-semibold text-base-content/60 shadow-sm backdrop-blur-md transition-colors duration-150 hover:text-base-content lg:bottom-4 lg:right-4"
             title="Changelog"
             onclick="changelog_modal.showModal()">
-        version: {{ version }}
+        v{{ version }}
     </button>
     <dialog id="changelog_modal" class="modal">
-        <div class="modal-box changelog max-h-4/5">
+        <div class="modal-box changelog max-h-4/5 max-w-2xl">
             {{ changelog | safe }}
+            <div class="modal-action">
+                <form method="dialog">
+                    <button class="btn rounded-full">
+                        Close
+                    </button>
+                </form>
+            </div>
         </div>
         <form method="dialog" class="modal-backdrop">
             <button>
@@ -24,54 +94,57 @@
         </form>
     </dialog>
 {% endif %}
-<div class="flex justify-center p-2 md:p-4 relative {% if fill %}flex-1 min-h-0{% else %}items-start{% endif %}"
+
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-3 pt-4 pb-8 sm:px-5 md:pt-8 {% if fill %}min-h-0 flex-1{% endif %}"
      {% if fill %}style="flex: 1 1 0%; min-height: 0"{% endif %}>
-    <main class="flex flex-col w-[90%] md:w-3/4 max-w-160 gap-4 {% if fill %}min-h-0 pb-2{% else %}gap-y-8 pb-40{% endif %}"
-          {% if fill %}style="min-height: 0"{% endif %}>
+    {% if user.is_admin() %}
+        <nav class="settings-mobile-nav lg:hidden" aria-label="Settings sections">
+            {% for group in nav_groups %}
+                {% for item in group.links %}
+                    <a preload
+                       href="{{ base_url }}{{ item.href }}"
+                       class="settings-nav-item"
+                       {% if page==item.id %}aria-current="page"{% endif %}>
+                        {{ item.label }}
+                    </a>
+                {% endfor %}
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    <div class="flex gap-6 {% if fill %}min-h-0 flex-1{% endif %}">
         {% if user.is_admin() %}
-            <div role="tablist" class="tabs tabs-box">
-                <a preload
-                   href="{{ base_url }}/settings/account"
-                   role="tab"
-                   class="tab {% if page=='account' %}tab-active{% endif %}">Account</a>
-                <a preload
-                   href="{{ base_url }}/settings/users"
-                   role="tab"
-                   class="tab {% if page=='users' %}tab-active{% endif %}">Users</a>
-                <a preload
-                   href="{{ base_url }}/settings/prowlarr"
-                   role="tab"
-                   class="tab {% if page=='prowlarr' %}tab-active{% endif %}">Prowlarr / Chaptarr</a>
-                <a preload
-                   href="{{ base_url }}/settings/audiobookshelf"
-                   role="tab"
-                   class="tab {% if page=='audiobookshelf' %}tab-active{% endif %}">Audiobookshelf</a>
-                <a preload
-                   href="{{ base_url }}/settings/download"
-                   role="tab"
-                   class="tab {% if page=='download' %}tab-active{% endif %}">Download</a>
-                <a preload
-                   href="{{ base_url }}/settings/notifications"
-                   role="tab"
-                   class="tab {% if page=='notifications' %}tab-active{% endif %}">Notifications</a>
-                <a preload
-                   href="{{ base_url }}/settings/security"
-                   role="tab"
-                   class="tab {% if page=='security' %}tab-active{% endif %}">Security</a>
-                <a preload
-                   href="{{ base_url }}/settings/indexers"
-                   role="tab"
-                   class="tab {% if page=='indexers' %}tab-active{% endif %}">Indexers</a>
-                <a preload
-                   href="{{ base_url }}/settings/logs"
-                   role="tab"
-                   class="tab {% if page=='logs' %}tab-active{% endif %}">Logs</a>
-            </div>
+            <aside class="settings-sidebar hidden w-56 shrink-0 lg:block">
+                <div class="card-panel flex flex-col gap-4 p-3">
+                    <a preload
+                       href="{{ base_url }}/settings/account"
+                       class="flex items-center gap-2 px-2 pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-base-content/45">
+                        Settings
+                    </a>
+                    {% for group in nav_groups %}
+                        <div class="flex flex-col gap-0.5">
+                            <span class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-base-content/40">
+                                {{ group.label }}
+                            </span>
+                            {% for item in group.links %}
+                                <a preload
+                                   href="{{ base_url }}{{ item.href }}"
+                                   class="settings-nav-item"
+                                   {% if page==item.id %}aria-current="page"{% endif %}>
+                                    {{ item.label }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </aside>
         {% endif %}
 
-        {{ content }}
-
-    </main>
+        <main class="flex min-w-0 flex-1 flex-col gap-5 {% if fill %}min-h-0{% endif %} {% if not user.is_admin() %}mx-auto w-full max-w-2xl{% endif %}"
+              {% if fill %}style="min-height: 0"{% endif %}>
+            {{ content }}
+        </main>
+    </div>
 </div>
 
 </BaseLayout>

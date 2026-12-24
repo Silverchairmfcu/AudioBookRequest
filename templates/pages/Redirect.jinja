@@ -3,15 +3,18 @@
 #}
 
 <BaseLayout hide_navbar title="Redirecting...">
-<div class="h-screen w-full flex items-center justify-center">
-    <div class="card flex flex-col gap-4 max-w-[20rem]">
-        <h1 class="text-2xl font-bold text-center">
+<div class="auth-shell">
+    <div class="auth-card flex flex-col items-center gap-4 text-center">
+        <span class="brand-mark scale-125">
+            <icons.Logo />
+        </span>
+        <h1 class="text-2xl font-bold tracking-tight">
             Redirecting...
         </h1>
         <script>
             window.location.href = {{ redirect_uri | tojson }};
         </script>
-        <a class="btn" href="{{ redirect_uri }}">Redirect now</a>
+        <a class="btn btn-primary w-full rounded-full" href="{{ redirect_uri }}">Redirect now</a>
     </div>
 </div>
 </BaseLayout>

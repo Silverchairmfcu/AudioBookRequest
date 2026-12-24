@@ -22,25 +22,34 @@
         window.location = url;
     };
 </script>
-<div class="w-screen flex flex-col items-center justify-center p-6 sm:p-8 overflow-x-hidden gap-4">
-    <div class="flex w-full justify-between items-center">
-        <h1 class="text-3xl font-bold text-left">
-            Search
-        </h1>
+<div class="page-shell flex flex-col gap-5">
+    <div class="flex w-full items-center justify-between gap-3">
+        <div>
+            <h1 class="display-title">
+                Search
+            </h1>
+            <p class="mt-1 text-sm opacity-60">
+                Find audiobooks on Audible and request them
+            </p>
+        </div>
         <a preload
            href="{{ base_url }}/search/manual"
            title="Manually add request"
-           class="btn btn- flex items-center justify-center">
+           class="btn gap-1.5 rounded-full">
             Manual
             <icons.Plus />
         </a>
     </div>
-    <div class="flex flex-col gap-4 justify-start items-center">
-        <form class="flex items-start w-full join"
-              method="get"
-              onsubmit="onSearch();">
+
+    <form class="search-bar sticky top-14 z-30 flex w-full items-stretch gap-2 rounded-2xl p-2 sm:top-16 sm:rounded-full"
+          method="get"
+          onsubmit="onSearch();">
+        <div class="relative flex min-w-0 flex-1 items-center">
+            <span class="pointer-events-none absolute left-3 opacity-40">
+                <icons.Search />
+            </span>
             <input name="q"
-                   class="input join-item focus:z-10"
+                   class="input h-11 w-full border-0 bg-transparent pl-10 shadow-none focus:shadow-none"
                    placeholder="Book name..."
                    {% if not search_term %}autofocus{% endif %}
                    value="{{ search_term }}"
@@ -54,60 +63,73 @@
 
             <Search.Suggestions id="search-suggestions" suggestions={{ suggestions }} />
 
-            <select class="select join-item max-w-16 sm:max-w-20 focus:z-10"
-                    name="region">
-                {% for region in audible_regions.keys() %}
-                    <option value="{{ region }}"
-                            {% if region.__eq__(selected_region) %}selected="selected"{% endif %}>
-                        {{ region }}
-                    </option>
-                {% endfor %}
-            </select>
-            <button id="search" class="btn btn-primary join-item" type="submit">
-                <span id="search-text">Search</span>
-                <span id="search-spinner" class="loading hidden"></span>
-            </button>
-        </form>
-        {% block book_results %}
-            <div id="book-results"
-                 class="min-w-[60vw] max-w-[90vw] sm:max-w-[80vw] h-full grid gap-1 gap-y-2 sm:gap-y-4 sm:gap-2 p-1 grid-flow-row grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-7">
-                {% for result in search_results %}
-                    <BookCard book_with_requests={{ result }} auto_start_download={{ auto_start_download }} region={{ selected_region }} user={{ user }} />
-                {% endfor %}
+        </div>
+        <select class="select h-11 w-16 rounded-full border-0 bg-base-100/70 text-sm font-semibold uppercase sm:w-20"
+                name="region"
+                aria-label="Audible region">
+            {% for region in audible_regions.keys() %}
+                <option value="{{ region }}"
+                        {% if region.__eq__(selected_region) %}selected="selected"{% endif %}>
+                    {{ region }}
+                </option>
+            {% endfor %}
+        </select>
+        <button id="search"
+                class="btn btn-primary h-11 rounded-full px-5"
+                type="submit">
+            <span id="search-text">Search</span>
+            <span id="search-spinner" class="loading hidden"></span>
+        </button>
+    </form>
 
-            </div>
-        {% endblock book_results %}
-        {% if search_results or page > 0 %}
-            <div class="join">
-                <button class="join-item btn"
+    {% block book_results %}
+        <div id="book-results"
+             class="stagger grid w-full grid-flow-row grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6">
+            {% for result in search_results %}
+                <BookCard book_with_requests={{ result }} auto_start_download={{ auto_start_download }} region={{ selected_region }} user={{ user }} />
+            {% endfor %}
+
+        </div>
+    {% endblock book_results %}
+
+    {% if search_results or page > 0 %}
+        <div class="mt-2 flex justify-center">
+            <div class="join rounded-full">
+                <button class="join-item btn rounded-l-full"
                         onclick="onPageChange('{{ page-1 }}')"
+                        aria-label="Previous page"
                         {% if page.__eq__(0) %}disabled{% endif %}>
-                    «
+                    <icons.ChevronLeft />
                 </button>
                 <button class="join-item btn flex flex-col gap-0"
                         onclick="onPageChange('{{ 0 }}')"
                         {% if page.__eq__(0) %}disabled{% endif %}>
                     Page {{ page+1 }}
-                    <span class="text-[0.5rem]">back to first</span>
+                    <span class="text-[0.55rem] font-medium opacity-60">back to first</span>
                 </button>
-                <button class="join-item btn" onclick="onPageChange('{{ page+1 }}')">
-                    »
+                <button class="join-item btn rounded-r-full"
+                        onclick="onPageChange('{{ page+1 }}')"
+                        aria-label="Next page">
+                    <icons.ChevronRight />
                 </button>
             </div>
-        {% endif %}
-        {% if not search_results %}
-            <div class="pt-8 flex flex-col gap-1 items-center justify-center text-center max-w-[20rem]">
-                {% if search_term %}
-                    <span class="text-xl font-semibold">No results found</span>
-                    <span class="text-sm">No audiobooks were found. Do note, that internally Audible is used for
-                        searching. If the book doesn't exist on Audible it'll have to be added
-                        <a class="link" preload href="{{ base_url }}/search/manual">manually</a>.</span>
-                {% else %}
-                    <span class="text-xl font-semibold">Perform a search</span>
-                    <span class="text-sm opacity-60">Nothing has been searched yet.</span>
-                {% endif %}
-            </div>
-        {% endif %}
-    </div>
+        </div>
+    {% endif %}
+
+    {% if not search_results %}
+        <div class="mx-auto flex min-h-[45vh] max-w-md flex-col items-center justify-center gap-2 text-center">
+            {% if search_term %}
+                <span class="text-xl font-semibold">No results found</span>
+                <span class="text-sm opacity-70">
+                    No audiobooks were found. Do note, that internally Audible is used for
+                    searching. If the book doesn't exist on Audible it'll have to be added
+                    <a class="link link-primary" preload href="{{ base_url }}/search/manual">manually</a>.
+                </span>
+            {% else %}
+                <span class="text-xl font-semibold">Perform a search</span>
+                <span class="text-sm opacity-60">Nothing has been searched yet.</span>
+            {% endif %}
+        </div>
+    {% endif %}
 </div>
 </BaseLayout>

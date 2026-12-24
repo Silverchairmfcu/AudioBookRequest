@@ -6,27 +6,36 @@
 #}
 
 <BaseLayout title="AudioBookRequest" user={{ user }}>
-<div class="w-screen flex flex-col items-center justify-center p-6 sm:p-8 overflow-x-hidden gap-6">
+<div class="page-shell flex flex-col gap-8">
     <!-- Welcome Header -->
-    <div class="w-full max-w-7xl">
-        <div class="flex justify-between items-center mb-4 w-full">
-            <div class="min-w-0 flex-1 mr-4">
-                <h1 class="text-4xl font-bold text-left truncate"
+    <section class="hero-panel px-5 py-7 sm:px-10 sm:py-9">
+        <div class="flex flex-col gap-5">
+            <div class="min-w-0 max-w-2xl">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                    Your library
+                </p>
+                <h1 class="display-title truncate text-base-content"
                     title="{{ user.username }}">
                     Welcome, {{ user.username }}!
                 </h1>
-                <p class="text-lg opacity-70 mt-1">
+                <p class="mt-2 text-base opacity-65 sm:text-lg">
                     Discover your next great audiobook
                 </p>
             </div>
-            <a href="{{ base_url }}/search"
-               class="btn btn-primary flex items-center gap-2 shrink-0"
+            <a preload
+               href="{{ base_url }}/search"
+               class="hero-search flex w-full max-w-2xl items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm text-base-content/55"
                title="Search for books">
-                Search Books
-                <icons.Search />
+                <span class="shrink-0 text-base-content/45">
+                    <icons.Search />
+                </span>
+                <span class="truncate">Search audiobooks…</span>
+                <span class="ml-auto shrink-0 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-content">
+                    Search
+                </span>
             </a>
         </div>
-    </div>
+    </section>
 
     <Index.PopularSection title="For You" user={{ user }} view_more="/recommendations/for-you" lazy_url="/hx-for-you" description="Personalized recommendations based on your requests" empty="No recommendations available at this time. Request some books to start getting recommendations." region={{ region }} auto_start_download={{ auto_download }} />
     {% if show_popular %}

@@ -6,48 +6,67 @@
 
 <BaseLayout title={{ title }} hide_navbar>
 
-<div class="h-screen w-full flex flex-col items-center justify-center">
-    <h1 class="text-4xl font-bold mb-8 sm:mb-16">
-        AudioBookRequest
-    </h1>
-    <form class="flex flex-col gap-2 max-w-[30rem] px-4"
-          hx-post="{{ base_url }}/auth/login/hx-login"
-          id="form"
-          hx-target="this">
-        <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}" />
+<div class="auth-shell">
+    <div class="auth-card flex flex-col gap-5">
+        <div class="flex flex-col items-center gap-3 text-center">
+            <span class="brand-mark scale-125">
+                <icons.Logo />
+            </span>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">
+                    AudioBookRequest
+                </h1>
+                {% if backup %}
+                    <p class="mt-1 text-sm font-semibold text-error">
+                        Backup login
+                    </p>
+                {% else %}
+                    <p class="mt-1 text-sm opacity-60">
+                        Sign in to request your next audiobook
+                    </p>
+                {% endif %}
+            </div>
+        </div>
         {% if backup %}
-            <h1 class="text-xl">
-                Backup Login
-            </h1>
-            <p class="text-error">
+            <p class="rounded-xl border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">
                 This instance has OIDC enabled. This login can only be used by the root
                 admin.
             </p>
-        {% else %}
-            <h1 class="text-xl">
-                Login
-            </h1>
         {% endif %}
-        <label for="username">
-            Username
-            <span class="text-xs text-primary/60">(case-sensitive)</span>
-        </label>
-        <input id="username"
-               name="username"
-               type="text"
-               class="input w-full"
-               required />
-        <label for="password">
-            Password
-        </label>
-        <input id="password"
-               name="password"
-               type="password"
-               class="input w-full"
-               required />
-        <button id="submit" class="btn btn-primary" type="submit">
-            Login
-        </button>
-    </form>
+        <form class="flex flex-col gap-4"
+              hx-post="{{ base_url }}/auth/login/hx-login"
+              id="form"
+              hx-target="this">
+            <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}" />
+            <label class="flex flex-col gap-1.5" for="username">
+                <span class="text-sm font-semibold">
+                    Username
+                    <span class="text-xs font-normal text-primary/70">(case-sensitive)</span>
+                </span>
+                <input id="username"
+                       name="username"
+                       type="text"
+                       class="input w-full"
+                       autocomplete="username"
+                       required />
+            </label>
+            <label class="flex flex-col gap-1.5" for="password">
+                <span class="text-sm font-semibold">
+                    Password
+                </span>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       class="input w-full"
+                       autocomplete="current-password"
+                       required />
+            </label>
+            <button id="submit"
+                    class="btn btn-primary mt-1 h-11 w-full rounded-full"
+                    type="submit">
+                Login
+            </button>
+        </form>
+    </div>
 </div>
 </BaseLayout>

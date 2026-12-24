@@ -45,18 +45,15 @@
     };
 </script>
 
-<div class="flex flex-col">
-    <h2 class="text-lg">
+<div class="flex flex-col gap-5">
+    <h2 class="text-lg font-semibold">
         Download
     </h2>
     <Settings.Download.Sliders auto_download={{ auto_download }} flac_range={{ flac_range }} m4b_range={{ m4b_range }} mp3_range={{ mp3_range }} unknown_audio_range={{ unknown_audio_range }} unknown_range={{ unknown_range }} min_seeders={{ min_seeders }} name_ratio={{ name_ratio }} title_ratio={{ title_ratio }} />
 
-    <hr class="my-4 border-base-200" />
-
     <Settings.Download.IndexerFlags indexer_flags={{ indexer_flags }} />
-    <hr class="my-4 border-base-200" />
-    <div class="flex flex-col gap-2">
-        <h2 class="text-lg text-error">
+    <div class="settings-card flex flex-col gap-3">
+        <h2 class="text-lg font-semibold text-error">
             Danger Zone
         </h2>
         <button type="button"

@@ -12,12 +12,12 @@
 
 <SettingsLayout user={{ user }} page="logs" title="Settings - Logs" fill>
 
-<div class="flex flex-1 min-h-0 flex-col gap-2"
+<div class="settings-card flex flex-1 min-h-0 flex-col gap-3"
      style="flex: 1 1 0%;
             min-height: 0">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-col">
-            <h2 class="text-lg">
+            <h2 class="text-lg font-semibold">
                 Logs
             </h2>
             <p class="text-xs opacity-60">
@@ -34,7 +34,7 @@
             {% endfor %}
         </div>
     </div>
-    <div class="flex flex-1 min-h-0 flex-col overflow-hidden rounded-box bg-base-200"
+    <div class="flex flex-1 min-h-0 flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-100"
          style="flex: 1 1 0%;
                 min-height: 0">
         {% if older_url %}

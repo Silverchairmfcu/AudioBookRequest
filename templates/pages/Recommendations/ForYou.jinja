@@ -18,65 +18,69 @@
     };
 </script>
 
-<div class="w-screen flex flex-col items-center justify-center p-6 sm:p-8 overflow-x-hidden gap-6">
-    <div class="w-full max-w-7xl flex items-center justify-between">
+<div class="page-shell flex flex-col gap-6">
+    <div class="flex w-full items-center justify-between gap-3">
         <div>
-            <h1 class="text-3xl font-bold">
+            <h1 class="display-title">
                 For You
             </h1>
-            <p class="opacity-70">
+            <p class="mt-1 text-sm opacity-60">
                 Personalized picks based on your requests
                 {% if has_next %}
-                    , showing {{
-                        recommendations|length }}
+                    , showing {{ recommendations|length }}
                     of {{ total_items }}
                 {% endif %}
             </p>
         </div>
         <a href="{{ base_url }}/search"
-           class="btn btn-primary flex items-center gap-2"
+           class="btn btn-primary gap-2 rounded-full"
            title="Search for books">
             Search
             <icons.Search />
         </a>
     </div>
-    <div class="w-full max-w-7xl">
+    <div class="w-full">
         {% if recommendations %}
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div class="stagger grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {% for rec in recommendations %}
                     <BookCard book_with_requests={{ rec.book }} region={{ region }} auto_start_download={{ auto_start_download }} user={{ user }} />
                 {% endfor %}
             </div>
         {% else %}
-            <div class="text-center py-16">
-                <h3 class="text-2xl font-semibold mt-2">
+            <div class="card-panel flex flex-col items-center gap-2 px-6 py-14 text-center">
+                <h3 class="text-xl font-semibold">
                     No personalized recommendations yet
                 </h3>
-                <p class="opacity-70 mt-1">
+                <p class="text-sm opacity-65">
                     Request a few audiobooks to help us learn your tastes.
                 </p>
-                <a href="{{ base_url }}/search" class="btn btn-primary mt-4">Search for Books</a>
+                <a href="{{ base_url }}/search"
+                   class="btn btn-primary mt-3 rounded-full">Search for books</a>
             </div>
         {% endif %}
     </div>
     {% if recommendations or page > 0 %}
-        <div class="join">
-            <button class="join-item btn"
-                    onclick="onPageChange('{{ page-1 }}')"
-                    {% if page.__eq__(1) %}disabled{% endif %}>
-                «
-            </button>
-            <button class="join-item btn flex flex-col gap-0"
-                    onclick="onPageChange('{{ 1 }}')"
-                    {% if page.__eq__(1) %}disabled{% endif %}>
-                Page {{ page }}
-                <span class="text-[0.5rem]">back to first</span>
-            </button>
-            <button class="join-item btn"
-                    {% if not has_next %}disabled{% endif %}
-                    onclick="onPageChange('{{ page+1 }}')">
-                »
-            </button>
+        <div class="flex justify-center">
+            <div class="join rounded-full">
+                <button class="join-item btn rounded-l-full"
+                        onclick="onPageChange('{{ page-1 }}')"
+                        aria-label="Previous page"
+                        {% if page.__eq__(1) %}disabled{% endif %}>
+                    <icons.ChevronLeft />
+                </button>
+                <button class="join-item btn flex flex-col gap-0"
+                        onclick="onPageChange('{{ 1 }}')"
+                        {% if page.__eq__(1) %}disabled{% endif %}>
+                    Page {{ page }}
+                    <span class="text-[0.55rem] font-medium opacity-60">back to first</span>
+                </button>
+                <button class="join-item btn rounded-r-full"
+                        aria-label="Next page"
+                        {% if not has_next %}disabled{% endif %}
+                        onclick="onPageChange('{{ page+1 }}')">
+                    <icons.ChevronRight />
+                </button>
+            </div>
         </div>
     {% endif %}
 </div>
