@@ -7,6 +7,7 @@
 
 <SettingsLayout user={{ user }} page="account" title="Settings - Account">
 <div class="flex flex-col gap-5">
+    <SettingsHeader title="My account" description="Manage your language, password and API keys." />
     <Settings.Account.Language language={{ user.language }} languages={{ languages }} />
     {% if allow_password_change %}
         <Settings.Account.ChangePassword />

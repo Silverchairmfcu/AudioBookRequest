@@ -7,6 +7,14 @@
       hx-post="{{ base_url }}/settings/download/hx-flags"
       hx-target="this"
       hx-disabled-elt="#add-button">
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Indexer flags") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Give indexer flags a score so better releases are preferred when picking a download.") }}
+        </p>
+    </div>
     <div class="flex gap-1 items-end w-full">
         <div class="flex flex-col w-full">
             <label for="indexer-flag">
@@ -30,7 +38,9 @@
                    class="input"
                    placeholder="10" />
         </div>
-        <button type="submit" class="btn btn-primary" id="add-button">
+        <button type="submit"
+                class="btn btn-primary rounded-full px-4"
+                id="add-button">
             {{ t("Add") }}
         </button>
     </div>

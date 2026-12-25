@@ -1,0 +1,15 @@
+{#def
+    title: str,
+    description: str = "",
+#}
+
+<header class="settings-header">
+    <h1 class="settings-title">
+        {{ t(title) }}
+    </h1>
+    {% if description %}
+        <p class="settings-description">
+            {{ t(description) }}
+        </p>
+    {% endif %}
+</header>

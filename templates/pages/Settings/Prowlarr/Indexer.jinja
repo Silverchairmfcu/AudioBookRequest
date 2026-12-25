@@ -4,25 +4,29 @@
 #}
 
 <form id="indexer-select"
-      class="flex flex-col gap-3 pt-2"
+      class="settings-card flex flex-col gap-3"
       x-data="{ selectedIndexers: [{{ selected_indexers|join(",") }}].sort(), indexers: {{ indexers.json_string }} }"
       hx-put="{{ base_url }}/settings/prowlarr/hx-indexers"
       hx-disabled-elt="#indexer-submit-button"
       hx-target="this"
       hx-swap="outerHTML">
 
-    <label for="indexers">
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Indexers") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Select the indexers to use with Prowlarr. If none are selected, all indexers will be used.") }}
+            {% if not indexers.ok %}
+                <span class="text-error font-semibold">
+                    {{ t("No indexers found.") }} {{ indexers.error or "" }}
+                </span>
+            {% endif %}
+        </p>
+    </div>
+    <label for="indexers" class="sr-only">
         {{ t("Indexers") }}
     </label>
-    <p class="text-xs opacity-60">
-        {{ t("Select the indexers to use with Prowlarr. If none are selected, all indexers will be used.") }}
-        {% if not indexers.ok %}
-            <span class="text-error font-semibold">
-                <br />
-                {{ t("No indexers found.") }} {{ indexers.error or "" }}
-            </span>
-        {% endif %}
-    </p>
     {% if indexers.ok %}
         <div class="flex flex-wrap gap-1">
             <template x-for="indexerId in selectedIndexers">
@@ -57,7 +61,7 @@
     <button id="indexer-submit-button"
             x-data="{ initial: selectedIndexers }"
             x-bind:disabled="JSON.stringify(initial) === JSON.stringify(selectedIndexers)"
-            class="btn">
+            class="btn btn-primary self-start rounded-full px-5">
         {{ t("Save indexers") }}
     </button>
 </form>

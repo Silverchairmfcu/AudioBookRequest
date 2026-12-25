@@ -8,95 +8,107 @@
 <js.AlpineJS />
 
 <div class="flex flex-col gap-5">
-    <form id="change-password-form"
+    <SettingsHeader title="Indexer metadata" description="Additional metadata for Prowlarr sources. Not used when Chaptarr is the download backend." />
+
+    <form id="indexer-settings-form"
           class="settings-card flex flex-col gap-4"
           hx-post="{{ base_url }}/settings/indexers/hx-save"
           hx-target="this"
           x-data="{ selected: {{ indexers[0].indexer.name|toJSstring }} }">
-        <h2 class="text-lg font-semibold">
-            {{ t("Indexer Settings") }}
-        </h2>
-        <p class="text-xs opacity-60">
-            {{ t("Extra indexer settings that add additional metadata to Prowlarr sources. Not used if Chaptarr is the download backend.") }}
-        </p>
-        <label for="indexer-select">
-            {{ t("Indexer") }}
+        <div>
+            <h2 class="settings-card-title">
+                {{ t("Indexer Settings") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("Extra indexer settings that add additional metadata to Prowlarr sources. Not used if Chaptarr is the download backend.") }}
+            </p>
+        </div>
+        <label class="settings-field" for="indexer-select">
+            <span class="text-sm font-semibold">
+                {{ t("Indexer") }}
+            </span>
+            <select id="indexer-select"
+                    name="indexer_select"
+                    class="select w-full"
+                    x-model="selected">
+                {% for ctxt in indexers %}
+                    <option value="{{ ctxt.indexer.name }}">
+                        {{ ctxt.indexer.name }}
+                    </option>
+                {% endfor %}
+            </select>
         </label>
-        <select id="indexer-select"
-                name="indexer_select"
-                class="select w-full"
-                x-model="selected">
-            {% for ctxt in indexers %}
-                <option value="{{ ctxt.indexer.name }}">
-                    {{ ctxt.indexer.name }}
-                </option>
-            {% endfor %}
-        </select>
 
         {% for ctxt in indexers %}
-            <label for="enabled-checkbox">
-                {{ t("Enable Indexer") }}
-            </label>
-            <input id="enabled-checkbox"
-                   name="enabled"
-                   type="checkbox"
-                   class="checkbox"
-                   {% if ctxt.enabled %}checked{% endif %} />
             <template x-if="selected === {{ ctxt.indexer.name|toJSstring }}">
-                <div class="contents">
+                <div class="flex flex-col gap-4">
+                    <label class="flex cursor-pointer items-center gap-2"
+                           for="enabled-{{ loop.index }}">
+                        <input id="enabled-{{ loop.index }}"
+                               name="enabled"
+                               type="checkbox"
+                               class="toggle toggle-sm"
+                               {% if ctxt.enabled %}checked{% endif %} />
+                        <span class="text-sm font-semibold">{{ t("Enable Indexer") }}</span>
+                    </label>
                     {% for key, config in ctxt.configuration.items() %}
-                        <div>
-                            <label for="{{ key }}">
+                        <div class="settings-field">
+                            <label for="{{ key }}" class="text-sm font-semibold">
                                 {{ config.display_name }}
                                 {% if config.required %}
                                     <span class="text-error">*</span>
                                 {% endif %}
                             </label>
                             {% if config.description %}
-                                <p class="text-xs opacity-60">
+                                <p class="settings-card-desc">
                                     {{ config.description }}
                                 </p>
                             {% endif %}
+                            {% if config.is_str() %}
+                                <input id="{{ key }}"
+                                       name="{{ key }}"
+                                       type="text"
+                                       class="input w-full"
+                                       value="{{ getattr(ctxt.valued, key) or "" }}"
+                                       {% if config.required %}required{% endif %} />
+                            {% elif config.is_int() or config.is_float() %}
+                                <input id="{{ key }}"
+                                       name="{{ key }}"
+                                       type="number"
+                                       class="input w-full"
+                                       value="{{ getattr(ctxt.valued, key) or "" }}"
+                                       {% if config.required %}required{% endif %} />
+                            {% elif config.is_bool() %}
+                                <input id="{{ key }}"
+                                       name="{{ key }}"
+                                       type="checkbox"
+                                       class="checkbox"
+                                       {% if getattr(ctxt.valued, key) %}checked{% endif %} />
+                            {% endif %}
                         </div>
-                        {% if config.is_str() %}
-                            <input id="{{ key }}"
-                                   name="{{ key }}"
-                                   type="text"
-                                   class="input w-full"
-                                   value="{{ getattr(ctxt.valued, key) or "" }}"
-                                   {% if config.required %}required{% endif %} />
-                        {% elif config.is_int() or config.is_float() %}
-                            <input id="{{ key }}"
-                                   name="{{ key }}"
-                                   type="number"
-                                   class="input w-full"
-                                   value="{{ getattr(ctxt.valued, key) or "" }}"
-                                   {% if config.required %}required{% endif %} />
-                        {% elif config.is_bool() %}
-                            <input id="{{ key }}"
-                                   name="{{ key }}"
-                                   type="checkbox"
-                                   class="checkbox"
-                                   {% if getattr(ctxt.valued, key) %}checked{% endif %} />
-                        {% endif %}
                     {% endfor %}
                 </div>
             </template>
         {% endfor %}
 
-        <button name="submit" class="btn btn-primary" type="submit">
-            {{ t("Save") }}
-        </button>
+        <div class="settings-actions">
+            <button name="submit" class="btn btn-primary rounded-full px-5" type="submit">
+                {{ t("Save") }}
+            </button>
+        </div>
     </form>
+
     <form id="read-file-form"
           class="settings-card flex flex-col gap-4"
           hx-post="{{ base_url }}/settings/indexers/hx-read-file">
-        <h3 for="file_path" class="mr-2">
-            {{ t("Load indexer configurations from file") }}
-        </h3>
-        <p class="text-sm opacity-60">
-            {{ t("Define a path to a JSON file that will be used to read configuration values from. Will automatically watch for changes to the file.") }}
-        </p>
+        <div>
+            <h2 class="settings-card-title">
+                {{ t("Load indexer configurations from file") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("Define a path to a JSON file that will be used to read configuration values from. Will automatically watch for changes to the file.") }}
+            </p>
+        </div>
         <div class="join w-full">
             <input type="text"
                    name="file_path"

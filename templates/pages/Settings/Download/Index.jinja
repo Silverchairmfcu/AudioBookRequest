@@ -46,16 +46,19 @@
 </script>
 
 <div class="flex flex-col gap-5">
-    <h2 class="text-lg font-semibold">
-        {{ t("Download") }}
-    </h2>
+    <SettingsHeader title="Download rules" description="Quality limits, seeder threshold and automatic downloads for trusted users." />
     <Settings.Download.Sliders auto_download={{ auto_download }} flac_range={{ flac_range }} m4b_range={{ m4b_range }} mp3_range={{ mp3_range }} unknown_audio_range={{ unknown_audio_range }} unknown_range={{ unknown_range }} min_seeders={{ min_seeders }} name_ratio={{ name_ratio }} title_ratio={{ title_ratio }} />
 
     <Settings.Download.IndexerFlags indexer_flags={{ indexer_flags }} />
     <div class="settings-card flex flex-col gap-3">
-        <h2 class="text-lg font-semibold text-error">
-            {{ t("Danger Zone") }}
-        </h2>
+        <div>
+            <h2 class="settings-card-title text-error">
+                {{ t("Danger Zone") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("Resets quality limits, thresholds and indexer flags to their defaults.") }}
+            </p>
+        </div>
         <button type="button"
                 class="btn btn-error"
                 hx-delete="{{ base_url }}/settings/download"

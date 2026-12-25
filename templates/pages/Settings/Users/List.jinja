@@ -5,16 +5,26 @@
 #}
 
 <div id="user-list" class="settings-card flex flex-col gap-4">
-    <h2 class="text-lg font-semibold">
-        {{ t("Users") }}
-    </h2>
-
-    <div class="flex flex-col opacity-60 text-sm">
-        <span class="font-bold">{{ t("Untrusted:") }}</span> <span>{{ t("Can search and request files.") }}</span>
-        <span class="font-bold">{{ t("Trusted:") }}</span> <span>{{ t("Same as untrused, but if auto-download is enabled the user can start downloads.") }}</span>
-        <span class="font-bold">{{ t("Admin:") }}</span> <span>{{ t("Can manage users and settings.") }}</span>
-        <span class="mt-4 font-bold">{{ t("Note:") }}</span> <span>{{ t("Extra data changes are updated automatically when input is not focused anymore. The data can be used for some notes or in notification messages as a variable.") }}</span>
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Existing users") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Change role, language or extra data per user.") }} {{ t("Changes are saved automatically.") }}
+        </p>
     </div>
+
+    <details class="settings-details">
+        <summary>
+            {{ t("Roles and permissions") }}
+        </summary>
+        <div class="settings-details-body flex flex-col gap-1">
+            <span><strong>{{ t("Untrusted:") }}</strong> {{ t("Can search and request files.") }}</span>
+            <span><strong>{{ t("Trusted:") }}</strong> {{ t("Same as untrused, but if auto-download is enabled the user can start downloads.") }}</span>
+            <span><strong>{{ t("Admin:") }}</strong> {{ t("Can manage users and settings.") }}</span>
+            <span class="mt-2"><strong>{{ t("Note:") }}</strong> {{ t("Extra data changes are updated automatically when input is not focused anymore. The data can be used for some notes or in notification messages as a variable.") }}</span>
+        </div>
+    </details>
     <div class="max-h-120 overflow-x-auto">
         <table class="table table-pin-rows">
             <thead>
@@ -48,7 +58,7 @@
                             {{ u.username }}
                         </td>
                         <td>
-                            <select id="select-group"
+                            <select id="select-group-{{ u.username }}"
                                     name="group"
                                     class="select w-full"
                                     required
@@ -78,7 +88,7 @@
                             </select>
                         </td>
                         <td>
-                            <select id="select-language"
+                            <select id="select-language-{{ u.username }}"
                                     name="language"
                                     class="select w-full"
                                     hx-patch="{{ base_url }}/settings/users/hx-update/{{ u.username }}"

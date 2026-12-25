@@ -8,10 +8,20 @@
 <SettingsLayout user={{ user }} page="notifications" title="Settings - Notifications">
 <js.AlpineJS />
 
+<SettingsHeader title="Notifications" description="Send HTTP requests to your own URLs when requests are created or fulfilled." />
+
 <div class="settings-card flex flex-col gap-4">
-    <h2 class="text-lg font-semibold">
-        {{ t("Notifications") }}
-    </h2>
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Create notification") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Send HTTP requests to your own URLs when requests are created or fulfilled.") }}
+        </p>
+    </div>
+    <h3 class="settings-subsection-title">
+        {{ t("Target") }}
+    </h3>
     <form id="add-notification-form"
           class="flex flex-col gap-2"
           hx-post="{{ base_url }}/settings/notifications/hx-add"
@@ -28,13 +38,16 @@
                type="text"
                class="input w-full"
                required />
+        <h3 class="settings-subsection-title border-t border-base-content/10 pt-3">
+            {{ t("Event and payload") }}
+        </h3>
         <label for="event">
             {{ t("Event") }}<span class="text-error">*</span>
         </label>
         <select id="event" name="event_type" class="select w-full" required>
             {% for e in event_types %}
                 <option value="{{ e }}">
-                    {{ e }}
+                    {{ t(e) }}
                 </option>
             {% endfor %}
         </select>
@@ -59,7 +72,7 @@
                 x-model="body_type">
             {% for e in body_types %}
                 <option value="{{ e }}" {% if loop.index.__eq__(0) %}selected{% endif %}>
-                    {{ e }}
+                    {{ t(e) }}
                 </option>
             {% endfor %}
         </select>

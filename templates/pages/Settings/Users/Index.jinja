@@ -6,12 +6,16 @@
 #}
 
 <SettingsLayout user={{ user }} page="users" title="Settings - Users">
+<SettingsHeader title="Users" description="Manage users and roles for this instance." />
 
 {% if is_oidc %}
-    <p class="text-error font-semibold">
+    <div class="settings-note">
         {{ t("OpenID Connect is enabled. Users will be automatically created when they log in. If a user has a group assigned on the authentication server, it will override their group here.") }}
-    </p>
+    </div>
 {% endif %}
+
+<Settings.Users.List user={{ user }} users={{ users }} languages={{ languages }} />
+
 <form id="create-user-form"
       class="settings-card flex flex-col gap-4"
       hx-post="{{ base_url }}/settings/users/hx-add"
@@ -19,58 +23,75 @@
       hx-on::after-request="if (event.detail.successful && event.detail.target?.id === 'user-list') this.reset()"
       hx-swap="outerHTML"
       hx-disabled-elt="#submit">
-    <h2 class="text-lg font-semibold">
-        {{ t("Create user") }}
-    </h2>
-    <label for="username">
-        {{ t("Username") }}
-    </label>
-    <input id="username"
-           name="username"
-           minlength="1"
-           type="text"
-           class="input w-full"
-           required />
-    <label for="password">
-        {{ t("Password") }}
-    </label>
-    <input id="password"
-           name="password"
-           type="password"
-           class="input w-full"
-           required />
-    <label for="create-language">
-        {{ t("Language") }}
-    </label>
-    <select id="create-language" name="language" class="select w-full">
-        <option value="" selected>
-            {{ t("Any language") }}
-        </option>
-        {% for value, label in languages.items() %}
-            <option value="{{ value }}">
-                {{ t(label) }}
-            </option>
-        {% endfor %}
-    </select>
-    <label for="select-group">
-        {{ t("Group") }}
-    </label>
-    <select id="select-group" name="group" class="select w-full" required>
-        <option value="untrusted" selected>
-            {{ t("Untrusted") }}
-        </option>
-        <option value="trusted">
-            {{ t("Trusted") }}
-        </option>
-        <option value="admin">
-            {{ t("Admin") }}
-        </option>
-    </select>
-    <button id="submit" class="btn btn-primary" type="submit">
-        {{ t("Create user") }}
-    </button>
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Create user") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Add a local account for forms login.") }}
+        </p>
+    </div>
+    <div class="settings-form-grid">
+        <label class="settings-field" for="username">
+            <span class="text-sm font-semibold">
+                {{ t("Username") }} <span class="text-error">*</span>
+            </span>
+            <input id="username"
+                   name="username"
+                   minlength="1"
+                   type="text"
+                   class="input w-full"
+                   autocomplete="off"
+                   required />
+        </label>
+        <label class="settings-field" for="password">
+            <span class="text-sm font-semibold">
+                {{ t("Password") }} <span class="text-error">*</span>
+            </span>
+            <input id="password"
+                   name="password"
+                   type="password"
+                   class="input w-full"
+                   autocomplete="new-password"
+                   required />
+        </label>
+        <label class="settings-field" for="create-language">
+            <span class="text-sm font-semibold">
+                {{ t("Language") }}
+            </span>
+            <select id="create-language" name="language" class="select w-full">
+                <option value="" selected>
+                    {{ t("Any language") }}
+                </option>
+                {% for value, label in languages.items() %}
+                    <option value="{{ value }}">
+                        {{ t(label) }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="settings-field" for="select-group">
+            <span class="text-sm font-semibold">
+                {{ t("Group") }}
+            </span>
+            <select id="select-group" name="group" class="select w-full" required>
+                <option value="untrusted" selected>
+                    {{ t("Untrusted") }}
+                </option>
+                <option value="trusted">
+                    {{ t("Trusted") }}
+                </option>
+                <option value="admin">
+                    {{ t("Admin") }}
+                </option>
+            </select>
+        </label>
+    </div>
+    <div class="settings-actions">
+        <button id="submit" class="btn btn-primary rounded-full px-5" type="submit">
+            {{ t("Create user") }}
+        </button>
+    </div>
 </form>
-
-<Settings.Users.List user={{ user }} users={{ users }} languages={{ languages }} />
 
 </SettingsLayout>

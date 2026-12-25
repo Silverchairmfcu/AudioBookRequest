@@ -9,79 +9,104 @@
 
 <SettingsLayout user={{ user }} page="audiobookshelf" title="Settings - Audiobookshelf">
 
-<div class="settings-card flex flex-col gap-4">
-    <h2 class="text-lg font-semibold">
-        Audiobookshelf
-    </h2>
-    <label for="abs-api-token">
-        {{ t("API Token") }}
-    </label>
-    <form class="join w-full"
-          hx-put="{{ base_url }}/settings/audiobookshelf/hx-api-token"
-          hx-disabled-elt="#abs-api-token-button">
-        <input id="abs-api-token"
-               name="api_token"
-               type="password"
-               {% if abs_api_token %}placeholder="●●●●●●●●●●●●●●●●●"{% endif %}
-               class="input join-item w-full"
-               minlength="1"
-               required />
-        <button id="abs-api-token-button" class="join-item btn">
-            {% if abs_api_token %}
-                {{ t("Update") }}
-            {% else %}
-                {{ t("Add") }}
-            {% endif %}
-        </button>
-    </form>
-    <label for="abs-base-url" class="pt-2">
-        {{ t("Base URL") }}
-    </label>
-    <form class="join w-full"
-          hx-put="{{ base_url }}/settings/audiobookshelf/hx-base-url"
-          hx-disabled-elt="#abs-base-url-button">
-        <input id="abs-base-url"
-               name="base_url"
-               type="url"
-               value="{{ abs_base_url }}"
-               class="input join-item w-full"
-               minlength="1"
-               required />
-        <button id="abs-base-url-button" class="join-item btn">
-            {% if abs_base_url %}
-                {{ t("Update") }}
-            {% else %}
-                {{ t("Add") }}
-            {% endif %}
-        </button>
-    </form>
-    <label for="abs-library" class="pt-2">
-        {{ t("Library") }}
-    </label>
-    <form class="join w-full"
-          hx-put="{{ base_url }}/settings/audiobookshelf/hx-library"
-          hx-disabled-elt="#abs-library-button">
-        <select id="abs-library" name="library_id" class="select join-item w-full">
-            {% if not abs_libraries or not abs_libraries|length %}
-                <option disabled selected>
-                    {{ t("Enter URL and API token first") }}
-                </option>
-            {% endif %}
-            {% for lib in abs_libraries %}
-                <option value="{{ lib.id }}"
-                        {% if abs_library_id==lib.id %}selected{% endif %}>
-                    {{ lib.name }}
-                    ({{ lib.mediaType }})
-                </option>
-            {% endfor %}
-        </select>
-        <button id="abs-library-button" class="join-item btn">
-            {{ t("Save") }}
-        </button>
-    </form>
-    <div class="form-control pt-4">
-        <label class="label cursor-pointer">
-            <span class="label-text">{{ t("Use ABS to mark existing books as downloaded") }}</span>
+<div class="flex flex-col gap-5">
+    <SettingsHeader title="Audiobookshelf" description="Connect Audiobookshelf to detect audiobooks that are already in your library." />
+
+    <div class="settings-card flex flex-col gap-4">
+        <div>
+            <h2 class="settings-card-title">
+                {{ t("Connection") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("Base URL, API token and the library ABR should compare against.") }}
+            </p>
+        </div>
+        <div class="settings-field">
+            <label for="abs-api-token" class="text-sm font-semibold">
+                {{ t("API Token") }}
+            </label>
+            <form class="join w-full"
+                  hx-put="{{ base_url }}/settings/audiobookshelf/hx-api-token"
+                  hx-disabled-elt="#abs-api-token-button">
+                <input id="abs-api-token"
+                       name="api_token"
+                       type="password"
+                       {% if abs_api_token %}placeholder="●●●●●●●●●●●●●●●●●"{% endif %}
+                       class="input join-item w-full"
+                       minlength="1"
+                       required />
+                <button id="abs-api-token-button" class="join-item btn">
+                    {% if abs_api_token %}
+                        {{ t("Update") }}
+                    {% else %}
+                        {{ t("Add") }}
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+        <div class="settings-field">
+            <label for="abs-base-url" class="text-sm font-semibold">
+                {{ t("Base URL") }}
+            </label>
+            <form class="join w-full"
+                  hx-put="{{ base_url }}/settings/audiobookshelf/hx-base-url"
+                  hx-disabled-elt="#abs-base-url-button">
+                <input id="abs-base-url"
+                       name="base_url"
+                       type="url"
+                       value="{{ abs_base_url }}"
+                       placeholder="http://audiobookshelf:80"
+                       class="input join-item w-full"
+                       minlength="1"
+                       required />
+                <button id="abs-base-url-button" class="join-item btn">
+                    {% if abs_base_url %}
+                        {{ t("Update") }}
+                    {% else %}
+                        {{ t("Add") }}
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+        <div class="settings-field">
+            <label for="abs-library" class="text-sm font-semibold">
+                {{ t("Library") }}
+            </label>
+            <form class="join w-full"
+                  hx-put="{{ base_url }}/settings/audiobookshelf/hx-library"
+                  hx-disabled-elt="#abs-library-button">
+                <select id="abs-library" name="library_id" class="select join-item w-full">
+                    {% if not abs_libraries or not abs_libraries|length %}
+                        <option disabled selected>
+                            {{ t("Enter URL and API token first") }}
+                        </option>
+                    {% endif %}
+                    {% for lib in abs_libraries %}
+                        <option value="{{ lib.id }}"
+                                {% if abs_library_id==lib.id %}selected{% endif %}>
+                            {{ lib.name }}
+                            ({{ lib.mediaType }})
+                        </option>
+                    {% endfor %}
+                </select>
+                <button id="abs-library-button" class="join-item btn">
+                    {{ t("Save") }}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="settings-card flex flex-col gap-4">
+        <div>
+            <h2 class="settings-card-title">
+                {{ t("Library sync") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("How ABR recognises existing audiobooks and avoids duplicate requests.") }}
+            </p>
+        </div>
+        <label class="label cursor-pointer justify-between gap-4 p-0">
+            <span class="label-text text-sm font-semibold">{{ t("Use ABS to mark existing books as downloaded") }}</span>
             <input hx-put="{{ base_url }}/settings/audiobookshelf/hx-check-downloaded"
                    type="checkbox"
                    name="check_downloaded"
@@ -89,10 +114,10 @@
                    {% if abs_check_downloaded %}checked{% endif %}
                    hx-trigger="change" />
         </label>
-        <p class="text-xs opacity-60">
+        <p class="settings-card-desc">
             {{ t("When enabled, search results will be checked against Audiobookshelf and marked as downloaded if found to avoid duplicate requests. Will likely make search and recommendations slower as they are checked against ABS.") }}
         </p>
-        <p class="text-xs opacity-60 pt-1">
+        <p class="settings-card-desc">
             <span class="font-bold">{{ t("Note:") }}</span> {{ t("This feature either checks if the ASIN has been added to the metadata of a book in ABS, or else it performs a best-effort matching of the book title and author. It may therefore miss some books that are already downloaded.") }}
         </p>
     </div>

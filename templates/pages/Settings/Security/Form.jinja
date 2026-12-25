@@ -13,68 +13,83 @@
     force_login_type: LoginTypeEnum | None,
 #}
 
-<form class="settings-card flex flex-col gap-4"
+<form class="flex flex-col gap-5"
       hx-post="{{ base_url }}/settings/security/hx-update"
       hx-disabled-elt="#save-button"
       hx-target="this"
       x-data="{ loginType: '{{ login_type.value }}' }">
 
-    <h2 class="text-lg font-semibold">
-        {{ t("Login/Security") }}
-    </h2>
-    <label for="login-type">
-        {{ t("Login Type") }}
-    </label>
-    <select id="login-type"
-            name="login_type"
-            class="select w-full"
-            x-model="loginType"
-            {% if force_login_type %}disabled{% endif %}>
-        <option value="basic" {% if login_type.is_basic() %}selected{% endif %}>
-            {{ t("Basic Auth (Dialog)") }}
-        </option>
-        <option value="forms" {% if login_type.is_forms() %}selected{% endif %}>
-            {{ t("Forms Login") }}
-        </option>
-        <option value="oidc" {% if login_type.is_oidc() %}selected{% endif %}>
-            {{ t("OpenID Connect") }}
-        </option>
-        <option value="none" {% if login_type.is_none() %}selected{% endif %}>
-            {{ t("None (Insecure)") }}
-        </option>
-    </select>
-    {% if force_login_type %}
-        <p class="text-xs opacity-60">
-            {{ t("Login type is forced by the environment variable") }} <code>ABR_APP__FORCE_LOGIN_TYPE</code>.
-        </p>
-    {% endif %}
-    <template x-if="loginType === 'forms'">
-        <div class="contents">
-            <label for="expiry-input">
-                {{ t("Access Token Expiry (minutes)") }}
-            </label>
-            <input id="expiry-input"
-                   type="number"
-                   name="access_token_expiry"
-                   class="input w-full"
-                   value="{{ access_token_expiry }}" />
+    <div class="settings-card flex flex-col gap-4">
+        <div>
+            <h2 class="settings-card-title">
+                {{ t("Sign-in") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("How users sign in to this instance.") }}
+            </p>
         </div>
-    </template>
-    <template x-if="loginType === 'forms' || loginType === 'basic'">
-        <div class="contents">
-            <label for="pw-len-input">
-                {{ t("Minimum Password Length") }}
-            </label>
-            <input id="pw-len-input"
-                   type="number"
-                   name="min_password_length"
-                   class="input w-full"
-                   placeholder="1"
-                   value="{{ min_password_length }}" />
-        </div>
-    </template>
+        <label for="login-type">
+            {{ t("Sign-in method") }}
+        </label>
+        <select id="login-type"
+                name="login_type"
+                class="select w-full"
+                x-model="loginType"
+                {% if force_login_type %}disabled{% endif %}>
+            <option value="basic" {% if login_type.is_basic() %}selected{% endif %}>
+                {{ t("Basic Auth (Dialog)") }}
+            </option>
+            <option value="forms" {% if login_type.is_forms() %}selected{% endif %}>
+                {{ t("Forms Login") }}
+            </option>
+            <option value="oidc" {% if login_type.is_oidc() %}selected{% endif %}>
+                {{ t("OpenID Connect") }}
+            </option>
+            <option value="none" {% if login_type.is_none() %}selected{% endif %}>
+                {{ t("None (Insecure)") }}
+            </option>
+        </select>
+        {% if force_login_type %}
+            <p class="text-xs opacity-60">
+                {{ t("Login type is forced by the environment variable") }} <code>ABR_APP__FORCE_LOGIN_TYPE</code>.
+            </p>
+        {% endif %}
+        <template x-if="loginType === 'forms'">
+            <div class="contents">
+                <label for="expiry-input">
+                    {{ t("Access Token Expiry (minutes)") }}
+                </label>
+                <input id="expiry-input"
+                       type="number"
+                       name="access_token_expiry"
+                       class="input w-full"
+                       value="{{ access_token_expiry }}" />
+            </div>
+        </template>
+        <template x-if="loginType === 'forms' || loginType === 'basic'">
+            <div class="contents">
+                <label for="pw-len-input">
+                    {{ t("Minimum Password Length") }}
+                </label>
+                <input id="pw-len-input"
+                       type="number"
+                       name="min_password_length"
+                       class="input w-full"
+                       placeholder="1"
+                       value="{{ min_password_length }}" />
+            </div>
+        </template>
+    </div>
     <template x-if="loginType === 'oidc'">
-        <div class="contents">
+        <div class="settings-card flex flex-col gap-4">
+            <div>
+                <h2 class="settings-card-title">
+                    {{ t("OpenID Connect") }}
+                </h2>
+                <p class="settings-card-desc">
+                    {{ t("Settings for your identity provider.") }}
+                </p>
+            </div>
             <label for="oidc-client-id">
                 {{ t("OIDC Client ID") }} <span class="text-error">*</span>
             </label>
@@ -204,7 +219,15 @@
             </p>
         </div>
     </template>
-    <button id="save-button" name="submit" class="btn btn-primary" type="submit">
-        {{ t("Save") }}
-    </button>
+    <div class="settings-card flex flex-wrap items-center justify-between gap-3">
+        <p class="settings-card-desc">
+            {{ t("Saves the sign-in settings for this instance.") }}
+        </p>
+        <button id="save-button"
+                name="submit"
+                class="btn btn-primary rounded-full px-5"
+                type="submit">
+            {{ t("Save") }}
+        </button>
+    </div>
 </form>

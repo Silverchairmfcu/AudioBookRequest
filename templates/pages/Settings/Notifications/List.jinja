@@ -8,9 +8,14 @@
      class="settings-card flex flex-col gap-4"
      x-data="{ edit: null }"
      x-init="$watch('edit', value => { if (edit) htmx.process(document.querySelector('#edit-notification-form')) })">
-    <h2 class="text-lg font-semibold">
-        {{ t("Added Notifications") }}
-    </h2>
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Added Notifications") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Test, edit or remove existing webhooks.") }}
+        </p>
+    </div>
     <div class="max-h-120 overflow-x-auto">
         <table class="table table-pin-rows">
             <thead>
@@ -40,7 +45,7 @@
                             {{ n.name }}
                         </td>
                         <td>
-                            {{ n.event.value }}
+                            {{ t(n.event.value) }}
                         </td>
                         <td>
                             {{ n.url }}
@@ -112,7 +117,7 @@
                         x-model="event">
                     {% for e in event_types %}
                         <option value="{{ e }}">
-                            {{ e }}
+                            {{ t(e) }}
                         </option>
                     {% endfor %}
                 </select>
@@ -138,7 +143,7 @@
                         x-model="body_type">
                     {% for e in body_types %}
                         <option value="{{ e }}" {% if loop.index.__eq__(0) %}selected{% endif %}>
-                            {{ e }}
+                            {{ t(e) }}
                         </option>
                     {% endfor %}
                 </select>

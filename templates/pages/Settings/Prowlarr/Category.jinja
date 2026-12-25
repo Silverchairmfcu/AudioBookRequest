@@ -4,18 +4,23 @@
 #}
 
 <form id="category-select"
-      class="flex flex-col gap-3 pt-2"
+      class="settings-card flex flex-col gap-3"
       x-data="{ selected: [{{ selected_categories|join(",") }}].sort(), categories: {{ indexer_categories }} }"
       hx-put="{{ base_url }}/settings/prowlarr/hx-category"
       hx-disabled-elt="#category-submit-button"
       hx-target="this"
       hx-swap="outerHTML">
-    <label for="categories">
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Categories") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Categories to search for using Prowlarr. If none are selected, all categories will be searched for.") }}
+        </p>
+    </div>
+    <label for="categories" class="sr-only">
         {{ t("Categories") }}
     </label>
-    <p class="text-xs opacity-60">
-        {{ t("Categories to search for using Prowlarr. If none are selected, all categories will be searched for.") }}
-    </p>
 
     <div class="flex flex-wrap gap-1">
         <template x-for="sel in selected">
@@ -61,7 +66,7 @@
     <button id="category-submit-button"
             x-data="{ initial: selected }"
             x-bind:disabled="JSON.stringify(initial) === JSON.stringify(selected)"
-            class="btn">
+            class="btn btn-primary self-start rounded-full px-5">
         {{ t("Save categories") }}
     </button>
 </form>
