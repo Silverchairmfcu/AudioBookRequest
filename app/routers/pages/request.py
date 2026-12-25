@@ -1,3 +1,4 @@
+import json
 from typing import Annotated
 
 from aiohttp import ClientSession
@@ -27,6 +28,7 @@ async def add_request(
     background_task: BackgroundTasks,
     user: Annotated[DetailedUser, Security(ABRAuth())],
     region: Annotated[audible_region_type | None, Form()] = None,
+    sheet: bool = False,
 ):
     try:
         book = await create_request(
@@ -46,6 +48,18 @@ async def add_request(
         raise ToastException(translate(str(e.detail), locale=user_locale(user))) from e
 
     resolved_region = region or get_region_from_settings()
+    headers = {"HX-Trigger": json.dumps({"book-requested": {"asin": asin}})}
+
+    if sheet:
+        return catalog_response(
+            "BookSheetActions",
+            book=book.book,
+            done=True,
+            auto_start_download=quality_config.get_auto_download(session),
+            region=resolved_region,
+            user=user,
+            headers=headers,
+        )
 
     return catalog_response(
         "BookCard",
@@ -53,4 +67,5 @@ async def add_request(
         auto_start_download=quality_config.get_auto_download(session),
         region=resolved_region,
         user=user,
+        headers=headers,
     )

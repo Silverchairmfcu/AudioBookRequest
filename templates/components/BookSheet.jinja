@@ -1,0 +1,134 @@
+{#def
+    book: Audiobook,
+    done: bool,
+    auto_start_download: bool,
+    region: audible_region_type,
+    user: DetailedUser,
+#}
+
+<dialog id="bookSheet{{ book.asin }}"
+        class="modal book-sheet"
+        aria-label="{{ book.title }}">
+    <div class="book-sheet-panel">
+        <div class="sheet-close-bar">
+            <form method="dialog">
+                <button class="sheet-close" aria-label="{{ t("Close") }}">
+                    <icons.XMark />
+                </button>
+            </form>
+        </div>
+        <div class="sheet-hero">
+            <div class="sheet-cover">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image }}"
+                         alt="{{ book.title }}"
+                         width="320"
+                         height="320" />
+                {% else %}
+                    <div class="cover-placeholder flex h-full w-full items-center justify-center">
+                        <icons.PhotoOff />
+                    </div>
+                {% endif %}
+            </div>
+            <div class="sheet-info">
+                <h2 class="sheet-title">
+                    {{ book.title }}
+                </h2>
+                {% if book.subtitle %}
+                    <p class="sheet-subtitle">
+                        {{ book.subtitle }}
+                    </p>
+                {% endif %}
+                <div class="sheet-facts">
+                    {% if book.authors %}
+                        <div class="sheet-fact">
+                            <span class="sheet-fact-label">{{ t("Author") }}</span>
+                            <span>
+                                {{ book.authors[:3] | join(", ") }}
+                                {%- if book.authors | length > 3 %} +{{ book.authors | length - 3 }}{% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+                    {% if book.narrators %}
+                        <div class="sheet-fact">
+                            <span class="sheet-fact-label">{{ t("Narrated by") }}</span>
+                            <span>
+                                {{ book.narrators[:3] | join(", ") }}
+                                {%- if book.narrators | length > 3 %} +{{ book.narrators | length - 3 }}{% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+                    <div class="sheet-fact">
+                        <span class="sheet-fact-label">{{ t("Release") }}</span>
+                        <span>{{ book.release_date.year }}</span>
+                    </div>
+                    {% if book.runtime_length_hrs %}
+                        <div class="sheet-fact">
+                            <span class="sheet-fact-label">{{ t("Duration") }}</span>
+                            <span>{{ t("{hours}h listen", hours=book.runtime_length_hrs) }}</span>
+                        </div>
+                    {% endif %}
+                    {% if book.fulfilled %}
+                        <div class="sheet-fact">
+                            <span class="sheet-fact-label">{{ t("Status") }}</span>
+                            <span class="sheet-status-in-library">{{ t("In library") }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <BookSheetActions book={{ book }} done={{ done }} auto_start_download={{ auto_start_download }} region={{ region }} user={{ user }} />
+                <div class="sheet-chips">
+                    {% for author in book.authors[:3] %}
+                        <a class="sheet-chip"
+                           href="{{ base_url }}/search?q={{ author | urlencode }}">
+                            <icons.Search />
+                            {{ t("All books by {author}", author=author) }}
+                        </a>
+                    {% endfor %}
+                    {% for narrator in book.narrators[:2] %}
+                        <a class="sheet-chip"
+                           href="{{ base_url }}/search?q={{ narrator | urlencode }}">
+                            <icons.Search />
+                            {{ t("More from {narrator}", narrator=narrator) }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="sheet-section"
+             data-sheet-detail
+             hx-get="{{ base_url }}/book/{{ book.asin }}/detail?region={{ region }}"
+             hx-trigger="loadsheet"
+             hx-swap="innerHTML">
+            <div class="flex flex-col gap-2" aria-hidden="true">
+                <div class="skeleton h-3 w-full rounded-md">
+                </div>
+                <div class="skeleton h-3 w-11/12 rounded-md">
+                </div>
+                <div class="skeleton h-3 w-3/4 rounded-md">
+                </div>
+            </div>
+        </div>
+        <div class="sheet-section"
+             data-sheet-similar
+             hx-get="{{ base_url }}/book/{{ book.asin }}/similar?region={{ region }}"
+             hx-trigger="loadsheet"
+             hx-swap="innerHTML">
+            <div class="sheet-section-title">
+                {{ t("Similar audiobooks") }}
+            </div>
+            <div class="sheet-rail" aria-hidden="true">
+                {% for _ in range(4) %}
+                    <div class="w-32 sm:w-36">
+                        <div class="skeleton aspect-square w-full rounded-xl">
+                        </div>
+                        <div class="skeleton mt-2 h-3 w-4/5 rounded-md">
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>{{ t("Close") }}</button>
+    </form>
+</dialog>

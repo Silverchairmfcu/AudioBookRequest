@@ -1,0 +1,49 @@
+{#def
+    detail: BookDetail | None = None,
+    user: DetailedUser | None = None,
+#}
+
+<div class="sheet-detail">
+    {% if detail %}
+        {% if detail.summary %}
+            <div class="sheet-summary-wrap">
+                <p class="sheet-summary">
+                    {{ detail.summary }}
+                </p>
+                {% if detail.summary | length > 160 %}
+                    <button type="button"
+                            class="sheet-more"
+                            data-more="{{ t("Show more") }}"
+                            data-less="{{ t("Show less") }}"
+                            onclick="toggleSummary(this)">
+                        {{ t("Show more") }}
+                    </button>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if detail.series or detail.categories %}
+            <div class="sheet-tags">
+                {% for entry in detail.series %}
+                    <span class="sheet-tag sheet-tag-series">
+                        {{ t("Series") }}: {{ entry.title }}
+                        {%- if entry.sequence %} · {{ t("Volume {number}", number=entry.sequence) }}{% endif %}
+                    </span>
+                {% endfor %}
+                {% for category in detail.categories[:5] %}
+                    <span class="sheet-tag" title="{{ category }}">
+                        {{ category.split(" / ") | last }}
+                    </span>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if not detail.summary and not detail.series and not detail.categories %}
+            <p class="sheet-empty">
+                {{ t("No description available") }}
+            </p>
+        {% endif %}
+    {% else %}
+        <p class="sheet-empty">
+            {{ t("No description available") }}
+        </p>
+    {% endif %}
+</div>

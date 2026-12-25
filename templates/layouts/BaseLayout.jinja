@@ -230,6 +230,45 @@
         {% endif %}
 
         <script>
+            // Open the detail sheet for a book card and lazily load its
+            // Audible description and similar titles on first open.
+            const openBookSheet = asin => {
+                const dialog = document.getElementById("bookSheet" + asin);
+                if (!dialog) return;
+                dialog.showModal();
+                for (const target of dialog.querySelectorAll(
+                        "[data-sheet-detail], [data-sheet-similar]",
+                    )) {
+                    if (target.dataset.loaded === "1") continue;
+                    target.dataset.loaded = "1";
+                    if (window.htmx) {
+                        window.htmx.trigger(target, "loadsheet");
+                    }
+                }
+            };
+            const toggleSummary = button => {
+                const wrap = button.closest(".sheet-summary-wrap");
+                if (!wrap) return;
+                const expanded = wrap.classList.toggle("is-expanded");
+                button.textContent = expanded ?
+                    button.dataset.less :
+                    button.dataset.more;
+            };
+            document.addEventListener("book-requested", event => {
+                const asin = event.detail?.asin;
+                if (!asin) return;
+                for (const button of document.querySelectorAll(
+                        '[data-request-asin="' + asin + '"]',
+                    )) {
+                    if (button.classList.contains("is-done")) continue;
+                    button.classList.add("is-done");
+                    if (button.tagName === "BUTTON") button.disabled = true;
+                    if (button.classList.contains("request-btn")) {
+                        button.innerHTML =
+                            '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7" /></svg></span>';
+                    }
+                }
+            });
             // Reload once when an htmx swap brings markup from a newer deploy
             // than the stylesheet currently loaded in this tab.
             document.addEventListener("htmx:afterSettle", () => {

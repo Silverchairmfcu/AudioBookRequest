@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Annotated, Literal, cast
 
@@ -139,6 +139,16 @@ class AudiobookRequest(BaseSQLModel, table=True):
     model_config: SQLModelConfig = cast(
         SQLModelConfig, cast(object, ConfigDict(arbitrary_types_allowed=True))
     )
+
+
+class BookDetail(BaseSQLModel, table=True):
+    """Cached Audible detail data (summary, series, categories) for the book sheet."""
+
+    asin: str = Field(primary_key=True)
+    summary: str | None = None
+    series: list[dict[str, str]] = Field(default_factory=list, sa_column=Column(JSON))
+    categories: list[str] = Field(default_factory=list, sa_column=Column(JSON))
+    fetched_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class AudiobookWishlistResult(BaseModel):

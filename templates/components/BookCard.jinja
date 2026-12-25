@@ -17,18 +17,8 @@
                  width="128"
                  src="{{ book.cover_image }}"
                  alt="{{ book.title }}"
-                 title="{{ t("Click to enlarge") }}"
-                 onclick="bookCoverModal{{ book.asin }}.showModal()" />
-            <dialog id="bookCoverModal{{ book.asin }}" class="modal book-cover-modal">
-                <div class="modal-box">
-                    <img src="{{ book.cover_image }}" alt="{{ book.title }}" />
-                </div>
-                <form method="dialog" class="modal-backdrop">
-                    <button aria-label="{{ t("Close") }}">
-                        {{ t("Close") }}
-                    </button>
-                </form>
-            </dialog>
+                 title="{{ t("More info") }}"
+                 onclick="openBookSheet('{{ book.asin }}')" />
         {% else %}
             <div class="cover-placeholder flex h-full w-full items-center justify-center">
                 <icons.PhotoOff />
@@ -36,6 +26,7 @@
         {% endif %}
         <!-- Request Button -->
         <button class="request-btn absolute right-2 top-2 {% if done %}is-done{% endif %}"
+                data-request-asin="{{ book.asin }}"
                 hx-post="{{ base_url }}/request/hx-add/{{ book.asin }}"
                 hx-vals='{"region": "{{ region }}"}'
                 hx-disabled-elt="this"
@@ -62,6 +53,7 @@
             {% endif %}
         </button>
     </div>
+    <BookSheet book={{ book }} done={{ done }} auto_start_download={{ auto_start_download }} region={{ region }} user={{ user }} />
     <!-- Book Info -->
     {% if book.asin %}
         <a class="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-base-content transition-colors duration-150 hover:text-primary"

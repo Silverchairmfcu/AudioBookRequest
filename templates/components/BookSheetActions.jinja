@@ -1,0 +1,42 @@
+{#def
+    book: Audiobook,
+    done: bool,
+    auto_start_download: bool,
+    region: audible_region_type,
+    user: DetailedUser,
+#}
+
+<div class="sheet-actions">
+    {% if done %}
+        <button type="button"
+                class="btn btn-success sheet-request-btn is-done"
+                data-request-asin="{{ book.asin }}"
+                disabled>
+            <icons.Checkmark />
+            {{ t("Already requested") }}
+        </button>
+    {% else %}
+        <button type="button"
+                class="btn btn-primary sheet-request-btn"
+                data-request-asin="{{ book.asin }}"
+                hx-post="{{ base_url }}/request/hx-add/{{ book.asin }}?sheet=1"
+                hx-vals='{"region": "{{ region }}"}'
+                hx-disabled-elt="this"
+                hx-target="closest .sheet-actions"
+                hx-swap="outerHTML"
+                hx-on:click="this.disabled = true;">
+            {% if auto_start_download and user.can_download() %}
+                <icons.Download />
+            {% else %}
+                <icons.Plus />
+            {% endif %}
+            {{ t("Request audiobook") }}
+        </button>
+    {% endif %}
+    <a href="https://audible{{ audible_regions[region] }}/pd/{{ book.asin }}?ipRedirectOverride=true"
+       target="_blank"
+       rel="noopener"
+       class="btn sheet-audible-btn">
+        {{ t("View on Audible") }}
+    </a>
+</div>

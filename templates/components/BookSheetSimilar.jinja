@@ -1,0 +1,25 @@
+{#def
+    books: list,
+    user: DetailedUser,
+    region: audible_region_type,
+    auto_start_download: bool = False,
+#}
+
+<div class="sheet-detail">
+    {% if books %}
+        <h3 class="sheet-section-title">
+            {{ t("Similar audiobooks") }}
+        </h3>
+        <div class="sheet-rail">
+            {% for item in books %}
+                <div class="w-32 sm:w-36">
+                    <BookCard book_with_requests={{ item }} auto_start_download={{ auto_start_download }} region={{ region }} user={{ user }} />
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="sheet-empty">
+            {{ t("No similar audiobooks found") }}
+        </p>
+    {% endif %}
+</div>
