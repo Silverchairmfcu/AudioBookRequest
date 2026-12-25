@@ -1,8 +1,10 @@
 # pyright: reportUnknownMemberType=false
 
+import hashlib
 import html
 import json
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any, Literal
 
 import markdown
@@ -45,6 +47,18 @@ templates.env.filters["toJSstring"] = _to_js_string
 # globals
 templates.env.globals["getattr"] = getattr  # pyright: ignore[reportArgumentType]
 templates.env.globals["version"] = Settings().app.version  # pyright: ignore[reportArgumentType]
+
+
+def _asset_version() -> str:
+    """Content hash of the built stylesheet so caches bust on every deploy."""
+    css = Path("static/globals.css")
+    try:
+        return hashlib.sha1(css.read_bytes(), usedforsecurity=False).hexdigest()[:10]
+    except OSError:
+        return str(Settings().app.version)
+
+
+templates.env.globals["asset_version"] = _asset_version()  # pyright: ignore[reportArgumentType]
 templates.env.globals["json_regexp"] = (  # pyright: ignore[reportArgumentType]
     r'^\{\s*(?:"[^"\\]*(?:\\.[^"\\]*)*"\s*:\s*"[^"\\]*(?:\\.[^"\\]*)*"\s*(?:,\s*"[^"\\]*(?:\\.[^"\\]*)*"\s*:\s*"[^"\\]*(?:\\.[^"\\]*)*"\s*)*)?\}$'
 )

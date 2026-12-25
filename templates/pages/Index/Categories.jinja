@@ -46,7 +46,7 @@
          hx-swap="outerHTML">
         {% for section in sections %}
             <section aria-hidden="true">
-                <div class="mb-3 flex items-end justify-between gap-3">
+                <div class="section-head">
                     <div class="skeleton h-5 w-44 rounded-md">
                     </div>
                     <div class="skeleton h-4 w-14 rounded-md">
@@ -72,7 +72,7 @@
             {% for section in sections %}
                 {% if categories[section.key] %}
                     <section class="w-full">
-                        <div class="mb-3 flex items-end justify-between gap-3">
+                        <div class="section-head">
                             <h2 class="section-title">
                                 {{ t(section.title) }}
                             </h2>
@@ -110,7 +110,7 @@
         {% else %}
             {% for section in sections %}
                 <section aria-hidden="true">
-                    <div class="mb-3 flex items-end justify-between gap-3">
+                    <div class="section-head">
                         <div class="skeleton h-5 w-44 rounded-md">
                         </div>
                         <div class="skeleton h-4 w-14 rounded-md">

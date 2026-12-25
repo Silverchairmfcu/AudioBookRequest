@@ -363,7 +363,7 @@
 }
 
 .app-main {
-  padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 64rem) {
@@ -404,6 +404,22 @@
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.022em;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .section-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -500,8 +516,15 @@
   scroll-padding-inline: 0.25rem 1rem;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding: 0.5rem 1rem 1.25rem 0.25rem;
-  margin: -0.5rem -0.25rem -0.5rem;
+  padding: 0.5rem 1rem 1.25rem;
+  margin: -0.5rem -1rem -0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .rail {
+    padding-inline: 1.5rem;
+    margin-inline: -1.5rem;
+  }
 }
 
 .rail::-webkit-scrollbar {

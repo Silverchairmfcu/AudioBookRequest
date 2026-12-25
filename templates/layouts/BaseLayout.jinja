@@ -59,26 +59,27 @@
         </script>
 
         <link rel="stylesheet"
-              href="{{ base_url }}/static/globals.css?v={{ version }}" />
-        <script src="{{ base_url }}/static/htmx.js?v={{ version }}"></script>
-        <script defer src="{{ base_url }}/static/htmx-preload.js?v={{ version }}"></script>
+              href="{{ base_url }}/static/globals.css?v={{ asset_version }}" />
+        <script src="{{ base_url }}/static/htmx.js?v={{ asset_version }}"></script>
+        <script defer
+                src="{{ base_url }}/static/htmx-preload.js?v={{ asset_version }}"></script>
         <link rel="apple-touch-icon"
               sizes="180x180"
-              href="{{ base_url }}/static/apple-touch-icon.png?v={{ version }}" />
+              href="{{ base_url }}/static/apple-touch-icon.png?v={{ asset_version }}" />
         <link rel="icon"
               sizes="any"
               type="image/svg+xml"
-              href="{{ base_url }}/static/favicon.svg?v={{ version }}" />
+              href="{{ base_url }}/static/favicon.svg?v={{ asset_version }}" />
         <link rel="icon"
               type="image/png"
               sizes="32x32"
-              href="{{ base_url }}/static/favicon-32x32.png?v={{ version }}" />
+              href="{{ base_url }}/static/favicon-32x32.png?v={{ asset_version }}" />
         <link rel="icon"
               type="image/png"
               sizes="16x16"
-              href="{{ base_url }}/static/favicon-16x16.png?v={{ version }}" />
+              href="{{ base_url }}/static/favicon-16x16.png?v={{ asset_version }}" />
         <link rel="manifest"
-              href="{{ base_url }}/static/site.webmanifest?v={{ version }}" />
+              href="{{ base_url }}/static/site.webmanifest?v={{ asset_version }}" />
 
         <js.Toast />
 
@@ -86,6 +87,9 @@
     <body class="flex min-h-screen flex-col overflow-x-hidden {% if full_height %}overflow-hidden{% endif %}"
           {% if full_height %}style="height: 100vh; height: 100dvh; overflow: hidden"{% endif %}
           hx-ext="preload">
+
+        <div hidden data-asset-version="{{ asset_version }}">
+        </div>
 
         <ToastBlock init />
 
@@ -224,6 +228,24 @@
                 })();
             </script>
         {% endif %}
+
+        <script>
+            // Reload once when an htmx swap brings markup from a newer deploy
+            // than the stylesheet currently loaded in this tab.
+            document.addEventListener("htmx:afterSettle", () => {
+                const marker = document.querySelector("[data-asset-version]");
+                const link = document.querySelector(
+                    'link[rel="stylesheet"][href*="globals.css"]',
+                );
+                if (marker && link) {
+                    const current = link.getAttribute("href") || "";
+                    const required = marker.getAttribute("data-asset-version");
+                    if (required && !current.includes("v=" + required)) {
+                        window.location.reload();
+                    }
+                }
+            });
+        </script>
 
     </body>
 </html>

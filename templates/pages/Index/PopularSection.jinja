@@ -17,8 +17,8 @@
              hx-get="{{ base_url }}{{ lazy_url }}"
              hx-trigger="load"
              hx-swap="outerHTML">
-        <div class="mb-3 flex items-end justify-between gap-3">
-            <div>
+        <div class="section-head">
+            <div class="min-w-0">
                 <h2 class="section-title">
                     {{ t(title) }}
                 </h2>
@@ -48,7 +48,7 @@
     </section>
 {% else %}
     <section class="w-full">
-        <div class="mb-3 flex items-end justify-between gap-3">
+        <div class="section-head">
             <div class="min-w-0">
                 <h2 class="section-title">
                     {{ t(title) }}
