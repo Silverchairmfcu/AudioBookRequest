@@ -17,15 +17,15 @@
                  width="128"
                  src="{{ book.cover_image }}"
                  alt="{{ book.title }}"
-                 title="Click to enlarge"
+                 title="{{ t("Click to enlarge") }}"
                  onclick="bookCoverModal{{ book.asin }}.showModal()" />
             <dialog id="bookCoverModal{{ book.asin }}" class="modal book-cover-modal">
                 <div class="modal-box">
                     <img src="{{ book.cover_image }}" alt="{{ book.title }}" />
                 </div>
                 <form method="dialog" class="modal-backdrop">
-                    <button aria-label="Close">
-                        close
+                    <button aria-label="{{ t("Close") }}">
+                        {{ t("Close") }}
                     </button>
                 </form>
             </dialog>
@@ -42,8 +42,8 @@
                 hx-target="closest .book-card"
                 hx-swap="outerHTML"
                 hx-on:click="this.disabled = true;"
-                title="{% if done %}Already requested{% else %}Request audiobook{% endif %}"
-                aria-label="{% if done %}Already requested{% else %}Request audiobook{% endif %}"
+                title="{% if done %}{{ t("Already requested") }}{% else %}{{ t("Request audiobook") }}{% endif %}"
+                aria-label="{% if done %}{{ t("Already requested") }}{% else %}{{ t("Request audiobook") }}{% endif %}"
                 {% if done %}disabled{% endif %}>
             {% if done %}
                 <span>
@@ -83,22 +83,22 @@
         </div>
     {% endif %}
     <div class="line-clamp-1 text-xs font-medium text-base-content/70"
-         title="Authors: {{ book.authors | join(", ") }}">
+         title="{{ t('Authors: {authors}', authors=book.authors | join(', ')) }}">
         {% for author in book.authors[:2] %}
             <a href="{{ base_url }}/search?q={{ author }}"
-               title="Search for {{ author }}"
+               title="{{ t('Search for {author}', author=author) }}"
                class="hover:text-primary hover:underline">
                 {{ author }}
             {{- "," if loop.index < book.authors | length and loop.index < 2 else "" -}}</a>
         {% endfor %}
         {% if book.authors | length > 2 %}
-            <span class="opacity-60">+{{ book.authors | length - 2 }} more</span>
+            <span class="opacity-60">{{ t("+{count} more", count=book.authors | length - 2) }}</span>
         {% endif %}
     </div>
     <!-- Runtime -->
     {% if book.runtime_length_hrs %}
         <div class="-mt-1 text-[11px] font-medium tabular-nums text-base-content/45">
-            {{ book.runtime_length_hrs }}h listen
+            {{ t("{hours}h listen", hours=book.runtime_length_hrs) }}
         </div>
     {% endif %}
 </div>

@@ -20,10 +20,10 @@
       x-data="{ loginType: '{{ login_type.value }}' }">
 
     <h2 class="text-lg font-semibold">
-        Login/Security
+        {{ t("Login/Security") }}
     </h2>
     <label for="login-type">
-        Login Type
+        {{ t("Login Type") }}
     </label>
     <select id="login-type"
             name="login_type"
@@ -31,27 +31,27 @@
             x-model="loginType"
             {% if force_login_type %}disabled{% endif %}>
         <option value="basic" {% if login_type.is_basic() %}selected{% endif %}>
-            Basic Auth (Dialog)
+            {{ t("Basic Auth (Dialog)") }}
         </option>
         <option value="forms" {% if login_type.is_forms() %}selected{% endif %}>
-            Forms Login
+            {{ t("Forms Login") }}
         </option>
         <option value="oidc" {% if login_type.is_oidc() %}selected{% endif %}>
-            OpenID Connect
+            {{ t("OpenID Connect") }}
         </option>
         <option value="none" {% if login_type.is_none() %}selected{% endif %}>
-            None (Insecure)
+            {{ t("None (Insecure)") }}
         </option>
     </select>
     {% if force_login_type %}
         <p class="text-xs opacity-60">
-            Login type is forced by the environment variable <code>ABR_APP__FORCE_LOGIN_TYPE</code>.
+            {{ t("Login type is forced by the environment variable") }} <code>ABR_APP__FORCE_LOGIN_TYPE</code>.
         </p>
     {% endif %}
     <template x-if="loginType === 'forms'">
         <div class="contents">
             <label for="expiry-input">
-                Access Token Expiry (minutes)
+                {{ t("Access Token Expiry (minutes)") }}
             </label>
             <input id="expiry-input"
                    type="number"
@@ -63,7 +63,7 @@
     <template x-if="loginType === 'forms' || loginType === 'basic'">
         <div class="contents">
             <label for="pw-len-input">
-                Minimum Password Length
+                {{ t("Minimum Password Length") }}
             </label>
             <input id="pw-len-input"
                    type="number"
@@ -76,7 +76,7 @@
     <template x-if="loginType === 'oidc'">
         <div class="contents">
             <label for="oidc-client-id">
-                OIDC Client ID <span class="text-error">*</span>
+                {{ t("OIDC Client ID") }} <span class="text-error">*</span>
             </label>
             <input id="oidc-client-id"
                    required
@@ -86,7 +86,7 @@
                    class="input w-full"
                    value="{{ oidc_client_id }}" />
             <label for="oidc-client-secret">
-                OIDC Client Secret <span class="text-error">*</span>
+                {{ t("OIDC Client Secret") }} <span class="text-error">*</span>
             </label>
             <input id="oidc-client-secret"
                    required
@@ -97,14 +97,11 @@
                    value="{{ oidc_client_secret }}" />
             <div>
                 <label for="oidc-endpoint">
-                    OIDC Configuration Endpoint
+                    {{ t("OIDC Configuration Endpoint") }}
                     <span class="text-error">*</span>
                 </label>
                 <p class="opacity-60 text-xs">
-                    The
-                    <span class="font-mono">.well-known/openid-configuration</span>
-                    endpoint containing all the OIDC information. You should be able to
-                    visit the page and view it yourself.
+                    {{ t("The .well-known/openid-configuration endpoint containing all the OIDC information. You should be able to visit the page and view it yourself.") }}
                 </p>
             </div>
             <input id="oidc-endpoint"
@@ -116,12 +113,10 @@
                    value="{{ oidc_endpoint }}" />
             <div>
                 <label for="oidc-scope">
-                    OIDC Scopes <span class="text-error">*</span>
+                    {{ t("OIDC Scopes") }} <span class="text-error">*</span>
                 </label>
                 <p class="opacity-60 text-xs">
-                    The scopes that will be requested from the OIDC provider. "openid"
-                    is almost always required. Add the scopes required to fetch the
-                    username and group claims.
+                    {{ t("The scopes that will be requested from the OIDC provider. \"openid\" is almost always required. Add the scopes required to fetch the username and group claims.") }}
                 </p>
             </div>
             <input id="oidc-scope"
@@ -134,14 +129,10 @@
                    value="{{ oidc_scope }}" />
             <div>
                 <label for="oidc-username-claim">
-                    OIDC Username Claim <span class="text-error">*</span>
+                    {{ t("OIDC Username Claim") }} <span class="text-error">*</span>
                 </label>
                 <p class="opacity-60 text-xs">
-                    The claim that will be used for the username. Make sure the
-                    respective scope is passed along above. For example some services
-                    expect the "email" claim to be able to use the email. "sub" is
-                    always avaiable. You can head to the OIDC endpoint to see what
-                    claims are avaiable.
+                    {{ t("The claim that will be used for the username. Make sure the respective scope is passed along above. For example some services expect the \"email\" claim to be able to use the email. \"sub\" is always avaiable. You can head to the OIDC endpoint to see what claims are avaiable.") }}
                 </p>
             </div>
             <input id="oidc-username-claim"
@@ -154,13 +145,10 @@
                    value="{{ oidc_username_claim }}" />
             <div>
                 <label for="oidc-username-claim">
-                    OIDC Group Claim
+                    {{ t("OIDC Group Claim") }}
                 </label>
                 <p class="opacity-60 text-xs">
-                    The claim that contains the group(s) the user is in. For example, if
-                    a user is in the group "trusted" they will be assigned the Trusted
-                    role here. The group claim can be a list of groups or a single one
-                    and is case-insensitive.
+                    {{ t("The claim that contains the group(s) the user is in. For example, if a user is in the group \"trusted\" they will be assigned the Trusted role here. The group claim can be a list of groups or a single one and is case-insensitive.") }}
                 </p>
             </div>
             <input id="oidc-group-claim"
@@ -172,19 +160,10 @@
                    value="{{ oidc_group_claim }}" />
             <div>
                 <label for="oidc_redirect_scheme">
-                    Use http or https for the redirect URL
+                    {{ t("Use http or https for the redirect URL") }}
                 </label>
                 <p class="opacity-60 text-xs">
-                    After you login on your authentication server, you will be
-                    redirected to <span class="font-mono">/auth/oidc</span>. Determine
-                    if you should be redirected to http or https. This should match up
-                    with what you configured as the redirect URL in your OIDC provider.
-                    <br />
-                    <span class="font-mono">"auto"</span> will have your OIDC provider redirect you
-                    to http if you accessed the site over http, and https if you accessed the site over https.
-                    Requires <span class="font-mono">ABR_APP__FORWARDED_ALLOW_IPS</span>
-                    to be passed as an environment variable. I.e. <span class="font-mono">ABR_APP__FORWARDED_ALLOW_IPS=10.0.0.0/16</span>
-                    if your reverse proxy has the internal network IPs between 10.0.0.0 and 10.0.255.255.
+                    {{ t("After you login on your authentication server, you will be redirected to /auth/oidc. Determine if you should be redirected to http or https. This should match up with what you configured as the redirect URL in your OIDC provider. \"auto\" will have your OIDC provider redirect you to http if you accessed the site over http, and https if you accessed the site over https. Requires ABR_APP__FORWARDED_ALLOW_IPS to be passed as an environment variable. I.e. ABR_APP__FORWARDED_ALLOW_IPS=10.0.0.0/16 if your reverse proxy has the internal network IPs between 10.0.0.0 and 10.0.255.255.") }}
                 </p>
             </div>
             <select id="oidc-redirect-scheme" class="select" name="oidc_redirect_scheme">
@@ -203,13 +182,10 @@
             </select>
             <div>
                 <label for="oidc-logout-url">
-                    OIDC Logout URL
+                    {{ t("OIDC Logout URL") }}
                 </label>
                 <p class="opacity-60 text-xs">
-                    The link you'll be redirected to upon logging out. If your OIDC
-                    provider has the
-                    <span class="font-mono">end_session_endpoint</span> defined, it'll
-                    use that as the logout url.
+                    {{ t("The link you'll be redirected to upon logging out. If your OIDC provider has the end_session_endpoint defined, it'll use that as the logout url.") }}
                 </p>
             </div>
             <input id="oidc-logout-url"
@@ -219,18 +195,16 @@
                    class="input w-full"
                    value="{{ oidc_logout_url }}" />
             <p class="text-error text-xs">
-                Make sure all the settings are correct. In the case of a
-                miconfiguration, you can log in at
+                {{ t("Make sure all the settings are correct. In the case of a miconfiguration, you can log in at") }}
                 <a href="{{ base_url }}/login?backup=1"
                    class="font-mono link whitespace-nowrap inline-block">/login?backup=1</a>
-                to fix the settings.
+                {{ t("to fix the settings.") }}
                 <br />
-                <span class="font-semibold">Note:</span> To test your OpenID Connect
-                settings you have to log out to invalidate your current session first.
+                <span class="font-semibold">{{ t("Note:") }}</span> {{ t("To test your OpenID Connect settings you have to log out to invalidate your current session first.") }}
             </p>
         </div>
     </template>
     <button id="save-button" name="submit" class="btn btn-primary" type="submit">
-        Save
+        {{ t("Save") }}
     </button>
 </form>

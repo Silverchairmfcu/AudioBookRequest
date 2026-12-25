@@ -4,7 +4,7 @@
     redirect_uri: str,
 #}
 
-<BaseLayout title={{ title }} hide_navbar>
+<BaseLayout title={{ t(title) }} hide_navbar>
 
 <div class="auth-shell">
     <div class="auth-card flex flex-col gap-5">
@@ -18,19 +18,18 @@
                 </h1>
                 {% if backup %}
                     <p class="mt-1 text-sm font-semibold text-error">
-                        Backup login
+                        {{ t("Backup login") }}
                     </p>
                 {% else %}
                     <p class="mt-1 text-sm opacity-60">
-                        Sign in to request your next audiobook
+                        {{ t("Sign in to request your next audiobook") }}
                     </p>
                 {% endif %}
             </div>
         </div>
         {% if backup %}
             <p class="rounded-xl border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">
-                This instance has OIDC enabled. This login can only be used by the root
-                admin.
+                {{ t("This instance has OIDC enabled. This login can only be used by the root admin.") }}
             </p>
         {% endif %}
         <form class="flex flex-col gap-4"
@@ -40,8 +39,8 @@
             <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}" />
             <label class="flex flex-col gap-1.5" for="username">
                 <span class="text-sm font-semibold">
-                    Username
-                    <span class="text-xs font-normal text-primary/70">(case-sensitive)</span>
+                    {{ t("Username") }}
+                    <span class="text-xs font-normal text-primary/70">{{ t("(case-sensitive)") }}</span>
                 </span>
                 <input id="username"
                        name="username"
@@ -52,7 +51,7 @@
             </label>
             <label class="flex flex-col gap-1.5" for="password">
                 <span class="text-sm font-semibold">
-                    Password
+                    {{ t("Password") }}
                 </span>
                 <input id="password"
                        name="password"
@@ -64,7 +63,7 @@
             <button id="submit"
                     class="btn btn-primary mt-1 h-11 w-full rounded-full"
                     type="submit">
-                Login
+                {{ t("Login") }}
             </button>
         </form>
     </div>

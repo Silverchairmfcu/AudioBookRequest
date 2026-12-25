@@ -13,6 +13,7 @@ from app.routers.api.settings.download import (
     update_download_settings as api_update_download_settings,
 )
 from app.util.db import get_session
+from app.util.i18n import user_locale
 from app.util.templates import catalog_response, catalog_response_toast
 
 router = APIRouter(prefix="/download")
@@ -97,6 +98,7 @@ def update_download(
         "Settings.Download.Sliders",
         "Settings updated",
         "success",
+        locale=user_locale(admin_user),
         auto_download=auto_download,
         flac_range=flac,
         m4b_range=m4b,
@@ -134,6 +136,7 @@ def add_indexer_flag(
 
     return catalog_response(
         "Settings.Download.IndexerFlags",
+        locale=user_locale(admin_user),
         indexer_flags=flags,
     )
 
@@ -150,5 +153,6 @@ def remove_indexer_flag(
     quality_config.set_indexer_flags(session, flags)
     return catalog_response(
         "Settings.Download.IndexerFlags",
+        locale=user_locale(admin_user),
         indexer_flags=flags,
     )

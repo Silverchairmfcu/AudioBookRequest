@@ -15,6 +15,7 @@ from app.internal.auth.config import auth_config
 from app.internal.auth.login_types import LoginTypeEnum
 from app.internal.auth.oidc_config import InvalidOIDCConfiguration, oidc_config
 from app.util.db import get_session
+from app.util.i18n import translate
 from app.util.log import logger
 from app.util.redirect import BaseUrlRedirectResponse
 from app.util.templates import catalog_response
@@ -108,12 +109,12 @@ def login_access_token(
 ):
     user = authenticate_user(session, form_data.username, form_data.password)
     if not user:
-        raise ToastException("Invalid login", "error")
+        raise ToastException(translate("Invalid login"), "error")
 
     # only admins can use the backup forms login
     login_type = auth_config.get_login_type(session)
     if login_type == LoginTypeEnum.oidc and not user.root:
-        raise ToastException("Not root admin", "error")
+        raise ToastException(translate("Not root admin"), "error")
 
     request.session["sub"] = form_data.username
 

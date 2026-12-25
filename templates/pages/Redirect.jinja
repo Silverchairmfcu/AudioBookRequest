@@ -2,19 +2,19 @@
     redirect_uri: str,
 #}
 
-<BaseLayout hide_navbar title="Redirecting...">
+<BaseLayout hide_navbar title={{ t("Redirecting...") }}>
 <div class="auth-shell">
     <div class="auth-card flex flex-col items-center gap-4 text-center">
         <span class="brand-mark scale-125">
             <icons.Logo />
         </span>
         <h1 class="text-2xl font-bold tracking-tight">
-            Redirecting...
+            {{ t("Redirecting...") }}
         </h1>
         <script>
             window.location.href = {{ redirect_uri | tojson }};
         </script>
-        <a class="btn btn-primary w-full rounded-full" href="{{ redirect_uri }}">Redirect now</a>
+        <a class="btn btn-primary w-full rounded-full" href="{{ redirect_uri }}">{{ t("Redirect now") }}</a>
     </div>
 </div>
 </BaseLayout>

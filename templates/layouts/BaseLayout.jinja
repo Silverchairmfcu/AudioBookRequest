@@ -6,7 +6,7 @@
 #}
 
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="{{ get_locale() }}" data-theme="light">
     <head>
         <meta charset="UTF-8" />
 
@@ -95,7 +95,7 @@
                     <a preload
                        href="{{ base_url }}/"
                        class="flex items-center gap-2 rounded-full py-1 pr-2 text-[15px] font-semibold tracking-tight"
-                       aria-label="AudioBookRequest home">
+                       aria-label="{{ t("AudioBookRequest home") }}">
                         <span class="brand-mark">
                             <icons.Logo />
                         </span>
@@ -104,34 +104,34 @@
                     </a>
                     <div class="ml-3 hidden items-center gap-0.5 md:flex">
                         <a preload href="{{ base_url }}/" data-nav="home" class="nav-link">
-                            Discover
+                            {{ t("Discover") }}
                         </a>
                         <a preload
                            href="{{ base_url }}/search"
                            data-nav="search"
                            class="nav-link">
-                            Search
+                            {{ t("Search") }}
                         </a>
                         <a preload
                            href="{{ base_url }}/wishlist"
                            data-nav="wishlist"
                            class="nav-link">
-                            Wishlist
+                            {{ t("Wishlist") }}
                         </a>
                     </div>
                     <div class="ml-auto flex items-center gap-0.5">
                         <a preload
                            href="{{ base_url }}/search"
                            class="icon-btn md:hidden"
-                           title="Search"
-                           aria-label="Search">
+                           title="{{ t("Search") }}"
+                           aria-label="{{ t("Search") }}">
                             <icons.Search />
                         </a>
                         <button type="button"
                                 class="icon-btn light-dark-toggle"
                                 onclick="toggleTheme()"
-                                title="Toggle theme"
-                                aria-label="Toggle color theme">
+                                title="{{ t("Toggle theme") }}"
+                                aria-label="{{ t("Toggle color theme") }}">
                             <span class="theme-light">
                                 <icons.Sun />
                             </span>
@@ -142,47 +142,47 @@
                         {% if user.can_logout() %}
                             <button hx-post="{{ base_url }}/auth/logout"
                                     class="icon-btn hidden sm:inline-flex"
-                                    title="Logout"
-                                    aria-label="Logout">
+                                    title="{{ t("Logout") }}"
+                                    aria-label="{{ t("Logout") }}">
                                 <icons.DoorExit />
                             </button>
                         {% endif %}
                         <a preload
                            href="{{ base_url }}/settings/account"
                            class="icon-btn hidden lg:inline-flex"
-                           title="Settings"
-                           aria-label="Settings">
+                           title="{{ t("Settings") }}"
+                           aria-label="{{ t("Settings") }}">
                             <icons.Settings />
                         </a>
                     </div>
                 </nav>
             </header>
 
-            <nav class="tabbar lg:hidden" aria-label="Primary">
+            <nav class="tabbar lg:hidden" aria-label="{{ t("Primary") }}">
                 <a preload href="{{ base_url }}/" data-nav="home" class="tabbar-item">
                     <icons.Home />
-                    <span>Discover</span>
+                    <span>{{ t("Discover") }}</span>
                 </a>
                 <a preload
                    href="{{ base_url }}/search"
                    data-nav="search"
                    class="tabbar-item">
                     <icons.Search />
-                    <span>Search</span>
+                    <span>{{ t("Search") }}</span>
                 </a>
                 <a preload
                    href="{{ base_url }}/wishlist"
                    data-nav="wishlist"
                    class="tabbar-item">
                     <icons.Gift />
-                    <span>Wishlist</span>
+                    <span>{{ t("Wishlist") }}</span>
                 </a>
                 <a preload
                    href="{{ base_url }}/settings/account"
                    data-nav="settings"
                    class="tabbar-item">
                     <icons.Settings />
-                    <span>Settings</span>
+                    <span>{{ t("Settings") }}</span>
                 </a>
             </nav>
         {% endif %}

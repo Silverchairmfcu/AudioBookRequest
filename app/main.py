@@ -25,6 +25,8 @@ from app.internal.prowlarr.util import ProwlarrMisconfigured
 from app.routers import api, pages
 from app.util.db import get_session
 from app.util.fetch_js import fetch_scripts
+from app.util.i18n import translate
+from app.util.locale_middleware import LocaleMiddleware
 from app.util.log import logger
 from app.util.redirect import BaseUrlRedirectResponse
 from app.util.templates import catalog_response
@@ -46,6 +48,7 @@ app = FastAPI(
     description="API for AudiobookRequest",
     middleware=[
         Middleware(DynamicSessionMiddleware, auth_secret, middleware_linker),
+        Middleware(LocaleMiddleware),
         Middleware(GZipMiddleware),
     ],
     redirect_slashes=False,
@@ -99,12 +102,13 @@ async def redirect_to_invalid_prowlarr(request: Request, exc: ProwlarrMisconfigu
 async def raise_toast(request: Request, exc: ToastException):
     _ = request
     toast_error = toast_success = toast_info = None
+    message = translate(exc.message)
     if exc.type == "error":
-        toast_error = exc.message
+        toast_error = message
     elif exc.type == "success":
-        toast_success = exc.message
+        toast_success = message
     elif exc.type == "info":
-        toast_info = exc.message
+        toast_info = message
 
     return catalog_response(
         "ToastBlock",

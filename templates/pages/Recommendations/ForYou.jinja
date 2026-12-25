@@ -9,7 +9,7 @@
     auto_start_download: bool
 #}
 
-<BaseLayout title="For You" user={{ user }}>
+<BaseLayout title={{ t("For You") }} user={{ user }}>
 <script>
     const onPageChange = page => {
         const url = new URL(window.location);
@@ -22,20 +22,19 @@
     <div class="flex w-full items-center justify-between gap-3">
         <div>
             <h1 class="display-title">
-                For You
+                {{ t("For You") }}
             </h1>
             <p class="mt-1 text-sm opacity-60">
-                Personalized picks based on your requests
+                {{ t("Personalized picks based on your requests") }}
                 {% if has_next %}
-                    , showing {{ recommendations|length }}
-                    of {{ total_items }}
+                    {{ t(", showing {shown} of {total}", shown=recommendations | length, total=total_items) }}
                 {% endif %}
             </p>
         </div>
         <a href="{{ base_url }}/search"
            class="btn btn-primary gap-2 rounded-full"
-           title="Search for books">
-            Search
+           title="{{ t("Search for books") }}">
+            {{ t("Search") }}
             <icons.Search />
         </a>
     </div>
@@ -49,13 +48,13 @@
         {% else %}
             <div class="card-panel flex flex-col items-center gap-2 px-6 py-14 text-center">
                 <h3 class="text-xl font-semibold">
-                    No personalized recommendations yet
+                    {{ t("No personalized recommendations yet") }}
                 </h3>
                 <p class="text-sm opacity-65">
-                    Request a few audiobooks to help us learn your tastes.
+                    {{ t("Request a few audiobooks to help us learn your tastes.") }}
                 </p>
                 <a href="{{ base_url }}/search"
-                   class="btn btn-primary mt-3 rounded-full">Search for books</a>
+                   class="btn btn-primary mt-3 rounded-full">{{ t("Search for books") }}</a>
             </div>
         {% endif %}
     </div>
@@ -64,18 +63,18 @@
             <div class="join rounded-full">
                 <button class="join-item btn rounded-l-full"
                         onclick="onPageChange('{{ page-1 }}')"
-                        aria-label="Previous page"
+                        aria-label="{{ t("Previous page") }}"
                         {% if page.__eq__(1) %}disabled{% endif %}>
                     <icons.ChevronLeft />
                 </button>
                 <button class="join-item btn flex flex-col gap-0"
                         onclick="onPageChange('{{ 1 }}')"
                         {% if page.__eq__(1) %}disabled{% endif %}>
-                    Page {{ page }}
-                    <span class="text-[0.55rem] font-medium opacity-60">back to first</span>
+                    {{ t("Page {page}", page=page) }}
+                    <span class="text-[0.55rem] font-medium opacity-60">{{ t("back to first") }}</span>
                 </button>
                 <button class="join-item btn rounded-r-full"
-                        aria-label="Next page"
+                        aria-label="{{ t("Next page") }}"
                         {% if not has_next %}disabled{% endif %}
                         onclick="onPageChange('{{ page+1 }}')">
                     <icons.ChevronRight />

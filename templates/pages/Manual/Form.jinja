@@ -10,14 +10,14 @@
       hx-disabled-elt="#submit-button">
     {% if auto_download %}
         <p class="rounded-xl border border-base-content/10 bg-base-100 px-3 py-2 text-xs opacity-70">
-            Manual requests do not automatically start a download. They have to be manually reviewed.
+            {{ t("Manual requests do not automatically start a download. They have to be manually reviewed.") }}
         </p>
     {% endif %}
 
     <div class="grid gap-4 sm:grid-cols-2">
         <label class="flex flex-col gap-1.5 sm:col-span-2" for="title">
             <span class="text-sm font-semibold">
-                Title <span class="text-error">*</span>
+                {{ t("Title") }} <span class="text-error">*</span>
             </span>
             <input id="title"
                    name="title"
@@ -30,7 +30,7 @@
         </label>
         <label class="flex flex-col gap-1.5 sm:col-span-2" for="subtitle">
             <span class="text-sm font-semibold">
-                Subtitle
+                {{ t("Subtitle") }}
             </span>
             <input id="subtitle"
                    name="subtitle"
@@ -41,7 +41,7 @@
         </label>
         <label class="flex flex-col gap-1.5" for="author">
             <span class="text-sm font-semibold">
-                Author(s) <span class="text-error">*</span>
+                {{ t("Author(s)") }} <span class="text-error">*</span>
             </span>
             <input id="author"
                    name="author"
@@ -54,7 +54,7 @@
         </label>
         <label class="flex flex-col gap-1.5" for="narrator">
             <span class="text-sm font-semibold">
-                Narrator(s)
+                {{ t("Narrator(s)") }}
             </span>
             <input id="narrator"
                    name="narrator"
@@ -65,7 +65,7 @@
         </label>
         <label class="flex flex-col gap-1.5" for="publish_date">
             <span class="text-sm font-semibold">
-                Publish Date
+                {{ t("Publish Date") }}
             </span>
             <input id="publish_date"
                    name="publish_date"
@@ -76,22 +76,21 @@
         </label>
         <label class="flex flex-col gap-1.5 sm:col-span-2" for="info">
             <span class="text-sm font-semibold">
-                Additional Info
+                {{ t("Additional Info") }}
             </span>
             <textarea id="info"
                       name="info"
                       class="textarea min-h-28 w-full"
-                      placeholder="The book about the ring">{{ book.additional_info if book else "" }}</textarea>
+                      placeholder="{{ t('The book about the ring') }}">{{ book.additional_info if book else "" }}</textarea>
         </label>
     </div>
     <button id="submit-button"
             class="btn btn-primary mt-2 w-full rounded-full sm:w-auto sm:self-end sm:px-6"
             type="submit">
         {% if book %}
-            Update
+            {{ t("Update request") }}
         {% else %}
-            Add
+            {{ t("Add request") }}
         {% endif %}
-        Request
     </button>
 </form>

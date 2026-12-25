@@ -10,7 +10,7 @@
     <div class="flex gap-1 items-end w-full">
         <div class="flex flex-col w-full">
             <label for="indexer-flag">
-                Indexer flag
+                {{ t("Indexer flag") }}
             </label>
             <input required
                    id="indexer-flag"
@@ -21,7 +21,7 @@
         </div>
         <div class="flex flex-col w-full">
             <label for="flag-score">
-                Score
+                {{ t("Score") }}
             </label>
             <input required
                    id="flag-score"
@@ -31,7 +31,7 @@
                    placeholder="10" />
         </div>
         <button type="submit" class="btn btn-primary" id="add-button">
-            Add
+            {{ t("Add") }}
         </button>
     </div>
     {% if indexer_flags %}
@@ -39,10 +39,10 @@
             <thead>
                 <tr>
                     <th>
-                        Flag
+                        {{ t("Flag") }}
                     </th>
                     <th class="w-full">
-                        Score
+                        {{ t("Score") }}
                     </th>
                     <th>
                     </th>
@@ -58,7 +58,7 @@
                             {{ flag.score }}
                         </td>
                         <td>
-                            <button title="Delete flag"
+                            <button title="{{ t("Delete flag") }}"
                                     type="button"
                                     class="btn btn-square delete-button"
                                     hx-delete="{{ base_url }}/settings/download/hx-flags/{{ flag.flag }}"

@@ -9,7 +9,7 @@
      x-data="{ edit: null }"
      x-init="$watch('edit', value => { if (edit) htmx.process(document.querySelector('#edit-notification-form')) })">
     <h2 class="text-lg font-semibold">
-        Added Notifications
+        {{ t("Added Notifications") }}
     </h2>
     <div class="max-h-120 overflow-x-auto">
         <table class="table table-pin-rows">
@@ -18,13 +18,13 @@
                     <th>
                     </th>
                     <th>
-                        Name
+                        {{ t("Name") }}
                     </th>
                     <th>
-                        Event
+                        {{ t("Event") }}
                     </th>
                     <th>
-                        URL
+                        {{ t("URL") }}
                     </th>
                     <th>
                     </th>
@@ -46,18 +46,18 @@
                             {{ n.url }}
                         </td>
                         <td class="grid grid-cols-2 min-w-32 gap-1">
-                            <button title="Test"
+                            <button title="{{ t("Test") }}"
                                     class="btn btn-square"
                                     hx-post="{{ base_url }}/settings/notifications/hx-test/{{ n.id }}"
                                     hx-disabled-elt="this">
                                 <icons.TestPipe />
                             </button>
-                            <button title="Edit"
+                            <button title="{{ t("Edit") }}"
                                     class="btn btn-square"
                                     x-on:click="edit === '{{ n.id }}' ?edit=null: edit='{{ n.id }}'">
                                 <icons.Pencil />
                             </button>
-                            <button title="{{ 'Enabled' if n.enabled else 'Disabled' }}"
+                            <button title="{{ t("Enabled") if n.enabled else t('Disabled') }}"
                                     class="btn btn-square {{ 'btn-success' if n.enabled else 'btn-error' }}"
                                     hx-patch="{{ base_url }}/settings/notifications/hx-enable/{{ n.id }}"
                                     hx-disabled-elt="this"
@@ -69,12 +69,12 @@
                                     <icons.XMark />
                                 {% endif %}
                             </button>
-                            <button title="Delete"
+                            <button title="{{ t("Delete") }}"
                                     class="btn btn-error btn-square"
                                     hx-delete="{{ base_url }}/settings/notifications/hx-delete/{{ n.id }}"
                                     hx-target="#notification-list"
                                     hx-swap="outerHTML"
-                                    hx-confirm="Are you sure you want to delete this notification? ({{ n.name }})">
+                                    hx-confirm="{{ t('Are you sure you want to delete this notification? ({name})', name=n.name) }}">
                                 <icons.Trash />
                             </button>
                         </td>
@@ -93,7 +93,7 @@
                   id="edit-notification-form">
                 {{ n.name }}
                 <label for="name-edit">
-                    Name<span class="text-error">*</span>
+                    {{ t("Name") }}<span class="text-error">*</span>
                 </label>
                 <input id="name-edit"
                        name="name"
@@ -103,7 +103,7 @@
                        required
                        x-model="name" />
                 <label for="event-edit">
-                    Event<span class="text-error">*</span>
+                    {{ t("Event") }}<span class="text-error">*</span>
                 </label>
                 <select id="event-edit"
                         name="event_type"
@@ -117,7 +117,7 @@
                     {% endfor %}
                 </select>
                 <label for="url-edit">
-                    Notification URL<span class="text-error">*</span>
+                    {{ t("Notification URL") }}<span class="text-error">*</span>
                     <br />
                     <span class="text-xs font-mono">(http://.../notify/c2h3fg...)</span>
                 </label>
@@ -129,7 +129,7 @@
                        required
                        x-model="url" />
                 <label for="body_type-edit">
-                    Body Type<span class="text-error">*</span>
+                    {{ t("Body Type") }}<span class="text-error">*</span>
                 </label>
                 <select id="body_type-edit"
                         name="body_type"
@@ -143,9 +143,9 @@
                     {% endfor %}
                 </select>
                 <label for="body-edit">
-                    Body<span class="text-error">*</span>
+                    {{ t("Body") }}<span class="text-error">*</span>
                     <template x-if="body_type === 'json'">
-                        <span class="text-xs text-error">(JSON format)</span>
+                        <span class="text-xs text-error">{{ t("(JSON format)") }}</span>
                     </template>
                 </label>
                 <textarea id="body-edit"
@@ -157,8 +157,8 @@
                           :class="{ 'font-mono': body_type === 'json' }"
                           placeholder="{&quot;{eventType}&quot;: {&quot;book&quot;: &quot;{bookTitle}&quot;}}"></textarea>
                 <label for="headers-edit">
-                    Headers
-                    <span class="text-xs font-mono">(JSON format, optional)</span>
+                    {{ t("Headers") }}
+                    <span class="text-xs font-mono">{{ t("(JSON format, optional)") }}</span>
                 </label>
                 <input id="headers-edit"
                        name="headers"
@@ -168,7 +168,7 @@
                        pattern="{{ json_regexp }}"
                        x-model="headers" />
                 <button type="submit" class="btn">
-                    Update
+                    {{ t("Update") }}
                 </button>
             </form>
         </template>

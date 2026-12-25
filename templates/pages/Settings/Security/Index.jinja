@@ -22,14 +22,14 @@
 
     <div class="settings-card flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-error">
-            Danger Zone
+            {{ t("Danger Zone") }}
         </h2>
         <button type="button"
                 class="btn btn-error"
                 hx-post="{{ base_url }}/settings/security/hx-reset-auth"
-                hx-confirm="Are you sure you want to reset the authentication secret? This will invalidate everyone's login session forcing them to log in again."
+                hx-confirm="{{ t("Are you sure you want to reset the authentication secret? This will invalidate everyone's login session forcing them to log in again.") }}"
                 hx-target="this">
-            Reset Authentication Secret (invalidates all logins)
+            {{ t("Reset Authentication Secret (invalidates all logins)") }}
         </button>
     </div>
 </div>

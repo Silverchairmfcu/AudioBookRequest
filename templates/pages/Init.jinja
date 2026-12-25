@@ -3,7 +3,7 @@
 #}
 
 {# Admin initialization page #}
-<BaseLayout title="Initialize ABR" hide_navbar>
+<BaseLayout title={{ t("Initialize ABR") }} hide_navbar>
 <div class="auth-shell">
     <div class="auth-card flex flex-col gap-5">
         <div class="flex flex-col items-center gap-3 text-center">
@@ -12,10 +12,10 @@
             </span>
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">
-                    Welcome to AudioBookRequest
+                    {{ t("Welcome to AudioBookRequest") }}
                 </h1>
                 <p class="mt-1 text-sm opacity-60">
-                    Create the root admin account to get set up
+                    {{ t("Create the root admin account to get set up") }}
                 </p>
             </div>
         </div>
@@ -24,11 +24,11 @@
               hx-post="{{ base_url }}/init/hx-init"
               hx-target="this">
             <p class="rounded-xl border border-base-content/10 bg-base-100 px-3 py-2 text-xs opacity-70">
-                No user was found in the database. OpenID Connect can be configured later.
+                {{ t("No user was found in the database. OpenID Connect can be configured later.") }}
             </p>
             <label class="flex flex-col gap-1.5" for="login-type">
                 <span class="text-sm font-semibold">
-                    Login Type
+                    {{ t("Login Type") }}
                 </span>
                 <select id="login-type"
                         name="login_type"
@@ -36,29 +36,28 @@
                         {% if force_login_type %}disabled{% endif %}>
                     <option value="basic"
                             {% if force_login_type and force_login_type.is_basic() %}selected{% endif %}>
-                        Basic Auth
-                        (Dialog)
+                        {{ t("Basic Auth (Dialog)") }}
                     </option>
                     <option value="forms"
                             {% if not force_login_type or force_login_type.is_forms() %}selected{% endif %}>
-                        Forms Login
+                        {{ t("Forms Login") }}
                     </option>
                     <option value="none"
                             {% if force_login_type and force_login_type.is_none() %}selected{% endif %}>
-                        None (Insecure)
+                        {{ t("None (Insecure)") }}
                     </option>
                 </select>
             </label>
             {% if force_login_type %}
                 <p class="text-xs opacity-60">
-                    Login type is forced by the environment variable
+                    {{ t("Login type is forced by the environment variable") }}
                     <code>ABR_APP__FORCE_LOGIN_TYPE</code>.
                 </p>
                 <input type="hidden" name="login_type" value="{{ force_login_type.value }}" />
             {% endif %}
             <label class="flex flex-col gap-1.5" for="username">
                 <span class="text-sm font-semibold">
-                    Username
+                    {{ t("Username") }}
                 </span>
                 <input id="username"
                        name="username"
@@ -69,7 +68,7 @@
             </label>
             <label class="flex flex-col gap-1.5" for="password">
                 <span class="text-sm font-semibold">
-                    Password
+                    {{ t("Password") }}
                 </span>
                 <input id="password"
                        name="password"
@@ -79,7 +78,7 @@
             </label>
             <label class="flex flex-col gap-1.5" for="confirm_password">
                 <span class="text-sm font-semibold">
-                    Confirm password
+                    {{ t("Confirm password") }}
                 </span>
                 <input id="confirm_password"
                        name="confirm_password"
@@ -90,7 +89,7 @@
             <button id="submit"
                     class="btn btn-primary mt-1 h-11 w-full rounded-full"
                     type="submit">
-                Create account
+                {{ t("Create account") }}
             </button>
         </form>
     </div>

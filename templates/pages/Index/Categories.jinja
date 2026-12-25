@@ -74,24 +74,24 @@
                     <section class="w-full">
                         <div class="mb-3 flex items-end justify-between gap-3">
                             <h2 class="section-title">
-                                {{ section.title }}
+                                {{ t(section.title) }}
                             </h2>
                             <div class="flex shrink-0 items-center gap-2">
                                 <a href="{{ base_url }}/search?q={{ section.query | urlencode }}"
                                    class="link link-primary text-sm font-semibold no-underline">
-                                    See all
+                                    {{ t("See all") }}
                                 </a>
                                 <div class="hidden items-center gap-1 md:flex">
                                     <button type="button"
                                             class="rail-btn"
                                             onclick="scrollRail('rail-{{ section.key }}', -1)"
-                                            aria-label="Scroll left">
+                                            aria-label="{{ t("Scroll left") }}">
                                         <icons.ChevronLeft />
                                     </button>
                                     <button type="button"
                                             class="rail-btn"
                                             onclick="scrollRail('rail-{{ section.key }}', 1)"
-                                            aria-label="Scroll right">
+                                            aria-label="{{ t("Scroll right") }}">
                                         <icons.ChevronRight />
                                     </button>
                                 </div>

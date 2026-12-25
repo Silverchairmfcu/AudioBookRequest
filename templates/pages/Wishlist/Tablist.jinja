@@ -6,14 +6,14 @@
 <div id="tablist"
      hx-swap-oob="True"
      role="tablist"
-     aria-label="Wishlist views"
+     aria-label="{{ t("Wishlist views") }}"
      class="segmented">
     <a preload
        href="{{ base_url }}/wishlist"
        role="tab"
        aria-selected="{{ 'true' if page=='wishlist' else 'false' }}"
        class="segmented-item">
-        Requests
+        {{ t("Requests") }}
         <span class="segmented-count">
             {{ counts.requests }}
         </span>
@@ -23,7 +23,7 @@
        role="tab"
        aria-selected="{{ 'true' if page=='fulfilled' else 'false' }}"
        class="segmented-item">
-        Fulfilled
+        {{ t("Fulfilled") }}
         <span class="segmented-count">
             {{ counts.fulfilled }}
         </span>
@@ -33,7 +33,7 @@
        role="tab"
        aria-selected="{{ 'true' if page=='manual' else 'false' }}"
        class="segmented-item">
-        Manual
+        {{ t("Manual") }}
         <span class="segmented-count">
             {{ counts.manual }}
         </span>

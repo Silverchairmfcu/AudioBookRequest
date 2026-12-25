@@ -21,6 +21,7 @@ from app.routers.api.settings.security import (
 )
 from app.util.connection import get_connection
 from app.util.db import get_session
+from app.util.i18n import translate, user_locale
 from app.util.log import logger
 from app.util.templates import catalog_response, catalog_response_toast
 from app.util.toast import ToastException
@@ -87,12 +88,20 @@ async def update_security(
         force_login_type = Settings().app.get_force_login_type()
     except ValueError as e:
         logger.error("Invalid force login type", exc_info=e)
-        raise ToastException("Invalid force login type configured", "error") from e
+        raise ToastException(
+            translate(
+                "Invalid force login type configured", locale=user_locale(admin_user)
+            ),
+            "error",
+        ) from e
 
     if force_login_type is not None:
         login_type = force_login_type
     elif login_type is None:
-        raise ToastException("Login type is required", "error")
+        raise ToastException(
+            translate("Login type is required", locale=user_locale(admin_user)),
+            "error",
+        )
 
     redirect_scheme: Literal["auto", "http", "https"] = "auto"
     if oidc_redirect_scheme in ["http", "https"]:
@@ -118,7 +127,9 @@ async def update_security(
             admin_user,
         )
     except HTTPException as e:
-        raise ToastException(e.detail, "error") from None
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        ) from None
 
     old = auth_config.get_login_type(session)
 
@@ -126,6 +137,7 @@ async def update_security(
         "Settings.Security.Form",
         "Settings updated",
         "success",
+        locale=user_locale(admin_user),
         login_type=auth_config.get_login_type(session),
         access_token_expiry=auth_config.get_access_token_expiry_minutes(session),
         min_password_length=auth_config.get_min_password_length(session),

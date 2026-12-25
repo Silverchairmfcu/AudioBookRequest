@@ -22,6 +22,7 @@ from app.routers.api.users import (
     update_user as api_update_user,
 )
 from app.util.db import get_session
+from app.util.i18n import translate, user_locale
 from app.util.templates import catalog_response, catalog_response_toast
 from app.util.toast import ToastException
 
@@ -55,10 +56,16 @@ def create_new_user(
     language: Annotated[str, Form()] = "",
 ):
     if username.strip() == "":
-        raise ToastException("Invalid username", "error")
+        raise ToastException(
+            translate("Invalid username", locale=user_locale(admin_user)),
+            "error",
+        )
 
     if group not in GroupEnum.__members__:
-        raise ToastException("Invalid group selected", "error")
+        raise ToastException(
+            translate("Invalid group selected", locale=user_locale(admin_user)),
+            "error",
+        )
 
     try:
         api_create_new_user(
@@ -74,7 +81,9 @@ def create_new_user(
             admin_user,
         )
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        )
 
     users = session.exec(select(User)).all()
 
@@ -97,7 +106,9 @@ def delete_user(
     try:
         api_delete_user(username, session, admin_user)
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        )
 
     users = session.exec(select(User)).all()
 
@@ -135,7 +146,9 @@ def update_user(
             ),
         )
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        )
 
     changed = [
         name
@@ -146,12 +159,15 @@ def update_user(
         )
         if value is not None
     ]
+    locale = user_locale(admin_user)
     if not changed:
-        success_msg = "No changes made"
+        success_msg = translate("No changes made", locale=locale)
     elif len(changed) == 1:
-        success_msg = f"Updated {changed[0]}"
+        success_msg = translate("Updated {name}", locale=locale, name=changed[0])
     else:
-        success_msg = f"Updated {' and '.join(changed)}"
+        success_msg = translate(
+            "Updated {name}", locale=locale, name=" and ".join(changed)
+        )
 
     users = session.exec(select(User)).all()
 

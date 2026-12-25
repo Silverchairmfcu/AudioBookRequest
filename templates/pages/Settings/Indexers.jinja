@@ -14,13 +14,13 @@
           hx-target="this"
           x-data="{ selected: {{ indexers[0].indexer.name|toJSstring }} }">
         <h2 class="text-lg font-semibold">
-            Indexer Settings
+            {{ t("Indexer Settings") }}
         </h2>
         <p class="text-xs opacity-60">
-            Extra indexer settings that add additional metadata to Prowlarr sources. Not used if Chaptarr is the download backend.
+            {{ t("Extra indexer settings that add additional metadata to Prowlarr sources. Not used if Chaptarr is the download backend.") }}
         </p>
         <label for="indexer-select">
-            Indexer
+            {{ t("Indexer") }}
         </label>
         <select id="indexer-select"
                 name="indexer_select"
@@ -35,7 +35,7 @@
 
         {% for ctxt in indexers %}
             <label for="enabled-checkbox">
-                Enable Indexer
+                {{ t("Enable Indexer") }}
             </label>
             <input id="enabled-checkbox"
                    name="enabled"
@@ -85,27 +85,26 @@
         {% endfor %}
 
         <button name="submit" class="btn btn-primary" type="submit">
-            Save
+            {{ t("Save") }}
         </button>
     </form>
     <form id="read-file-form"
           class="settings-card flex flex-col gap-4"
           hx-post="{{ base_url }}/settings/indexers/hx-read-file">
         <h3 for="file_path" class="mr-2">
-            Load indexer configurations from file
+            {{ t("Load indexer configurations from file") }}
         </h3>
         <p class="text-sm opacity-60">
-            Define a path to a JSON file that will be used to read configuration values from.
-            Will automatically watch for changes to the file.
+            {{ t("Define a path to a JSON file that will be used to read configuration values from. Will automatically watch for changes to the file.") }}
         </p>
         <div class="join w-full">
             <input type="text"
                    name="file_path"
-                   placeholder="Path to indexer config file"
+                   placeholder="{{ t("Path to indexer config file") }}"
                    class="input join-item w-full"
                    value="{{ file_path or "" }}" />
             <button class="btn btn-primary join-item" type="submit">
-                Load from file
+                {{ t("Load from file") }}
             </button>
         </div>
     </form>

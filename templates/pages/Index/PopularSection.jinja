@@ -20,16 +20,16 @@
         <div class="mb-3 flex items-end justify-between gap-3">
             <div>
                 <h2 class="section-title">
-                    {{ title }}
+                    {{ t(title) }}
                 </h2>
                 <p class="mt-0.5 text-sm opacity-60">
-                    {{ description }}
+                    {{ t(description) if description else "" }}
                 </p>
             </div>
             {% if view_more and not empty %}
                 <a href="{{ base_url }}{{ view_more }}"
                    class="link link-primary shrink-0 text-sm font-semibold no-underline">
-                    See all
+                    {{ t("See all") }}
                 </a>
             {% endif %}
         </div>
@@ -51,17 +51,17 @@
         <div class="mb-3 flex items-end justify-between gap-3">
             <div class="min-w-0">
                 <h2 class="section-title">
-                    {{ title }}
+                    {{ t(title) }}
                 </h2>
                 <p class="mt-0.5 text-sm opacity-60">
-                    {{ description }}
+                    {{ t(description) if description else "" }}
                 </p>
             </div>
             <div class="flex shrink-0 items-center gap-2">
                 {% if view_more and (reasons or not empty) %}
                     <a href="{{ base_url }}{{ view_more }}"
                        class="link link-primary text-sm font-semibold no-underline">
-                        See all
+                        {{ t("See all") }}
                     </a>
                 {% endif %}
                 {% if reasons %}
@@ -69,13 +69,13 @@
                         <button type="button"
                                 class="rail-btn"
                                 onclick="scrollRail('{{ rail_id }}', -1)"
-                                aria-label="Scroll left">
+                                aria-label="{{ t("Scroll left") }}">
                             <icons.ChevronLeft />
                         </button>
                         <button type="button"
                                 class="rail-btn"
                                 onclick="scrollRail('{{ rail_id }}', 1)"
-                                aria-label="Scroll right">
+                                aria-label="{{ t("Scroll right") }}">
                             <icons.ChevronRight />
                         </button>
                     </div>
@@ -93,11 +93,11 @@
         {% elif empty %}
             <div class="card-panel flex flex-col items-center gap-3 px-5 py-8 text-center">
                 <p class="text-sm opacity-65">
-                    {{ empty }}
+                    {{ t(empty) }}
                 </p>
                 <a href="{{ base_url }}/search"
                    class="btn btn-primary btn-sm gap-1.5 rounded-full px-4">
-                    Find books
+                    {{ t("Find books") }}
                     <icons.Search />
                 </a>
             </div>

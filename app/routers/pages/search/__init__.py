@@ -13,6 +13,7 @@ from app.routers.api.search import search_books
 from app.routers.api.search import search_suggestions as api_search_suggestions
 from app.util.connection import get_connection
 from app.util.db import get_session
+from app.util.i18n import translate, user_locale
 from app.util.log import logger
 from app.util.templates import catalog_response
 from app.util.toast import ToastException
@@ -65,7 +66,10 @@ async def read_search(
         session.rollback()
         logger.error("Error during search", error=e)
         raise ToastException(
-            "An error occurred while searching for books. Please try again later."
+            translate(
+                "An error occurred while searching for books. Please try again later.",
+                locale=user_locale(user),
+            )
         ) from e
 
 
@@ -81,6 +85,7 @@ async def search_suggestions(
         suggestions = []
     return catalog_response(
         "Search.Suggestions",
+        locale=user_locale(user),
         id="search-suggestions",
         suggestions=suggestions,
     )

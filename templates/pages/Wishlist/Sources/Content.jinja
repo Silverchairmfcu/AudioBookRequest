@@ -8,18 +8,16 @@
 <div class="page-shell flex flex-col gap-4" id="sources">
     <a preload
        href="{{ base_url }}/wishlist{% if is_manual %}/manual{% endif %}#{{ book_id }}"
-       class="link link-hover w-fit text-sm font-semibold opacity-60">&lt; Back to wishlist</a>
+       class="link link-hover w-fit text-sm font-semibold opacity-60">&lt; {{ t("Back to wishlist") }}</a>
     <h1 class="display-title break-words">
-        Sources for {{ result.book.title }}
+        {{ t("Sources for {title}", title=result.book.title) }}
     </h1>
     {% if result.ok and not result.sources %}
         <div role="alert" class="alert">
             <span class="stroke-info h-6 w-6 shrink-0">
                 <icons.InfoCircle />
             </span>
-            <span>No results found for "{{ result.book.title }}" by
-                {{ result.book.authors|join(",") }}. Might have to be looked up
-            manually.</span>
+            <span>{{ t("No results found for \"{title}\" by {authors}. It might have to be looked up manually.", title=result.book.title, authors=result.book.authors|join(", ")) }}</span>
         </div>
     {% elif not result.ok %}
         <div role="alert"
@@ -31,7 +29,7 @@
             <span class="stroke-info h-6 w-6 shrink-0">
                 <icons.InfoCircle />
             </span>
-            <span>Fetching sources from prowlarr
+            <span>{{ t("Fetching sources from prowlarr") }}
                 <span class="ml-2 loading loading-dots"></span>
             </span>
         </div>
@@ -43,28 +41,28 @@
                     <th>
                     </th>
                     <th>
-                        title
+                        {{ t("title") }}
                     </th>
                     <th>
-                        author(s)
+                        {{ t("author(s)") }}
                     </th>
                     <th>
-                        narrator(s)
+                        {{ t("narrator(s)") }}
                     </th>
                     <th>
-                        indexer
+                        {{ t("indexer") }}
                     </th>
                     <th>
-                        flags
+                        {{ t("flags") }}
                     </th>
                     <th>
-                        seed / leech (or grabs)
+                        {{ t("seed / leech (or grabs)") }}
                     </th>
                     <th>
-                        size (MB)
+                        {{ t("size (MB)") }}
                     </th>
                     <th>
-                        publish date
+                        {{ t("publish date") }}
                     </th>
                     <th>
                     </th>
@@ -101,23 +99,23 @@
                         </td>
                         {% if source.protocol == "torrent" %}
                             <td class="w-stats">
-                                <span class="lg:hidden opacity-70">seeds/leech </span>{{ source.seeders }} / {{ source.leechers }}
+                                <span class="lg:hidden opacity-70">{{ t("seeds/leech") }} </span>{{ source.seeders }} / {{ source.leechers }}
                             </td>
                         {% else %}
                             <td class="w-stats">
-                                <span class="lg:hidden opacity-70">grabs </span>{{ source.grabs }}
+                                <span class="lg:hidden opacity-70">{{ t("grabs") }} </span>{{ source.grabs }}
                             </td>
                         {% endif %}
                         <td class="w-size">
-                            <span class="lg:hidden opacity-70">size </span>{{ source.size_MB }} MB
+                            <span class="lg:hidden opacity-70">{{ t("size") }} </span>{{ source.size_MB }} MB
                         </td>
                         <td class="w-date">
-                            {{ source.publish_date.strftime("%d. %b %Y") }}
+                            {{ source.publish_date.strftime("%d.") }} {{ t(source.publish_date.strftime("%b")) }} {{ source.publish_date.year }}
                         </td>
                         <td class="w-control">
                             <label id="form-{{ loop.index }}"
                                    class="swap swap-flip"
-                                   title="Send to download client">
+                                   title="{{ t("Send to download client") }}">
                                 <input id="checkbox-{{ loop.index }}"
                                        type="checkbox"
                                        hx-trigger="click"

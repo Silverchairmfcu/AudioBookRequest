@@ -10,6 +10,7 @@ from app.internal.env_settings import Settings
 from app.internal.models import GroupEnum
 from app.util.censor import censor
 from app.util.db import get_session
+from app.util.i18n import translate
 from app.util.log import logger
 from app.util.redirect import BaseUrlRedirectResponse
 from app.util.templates import catalog_response
@@ -76,12 +77,12 @@ def create_init(
     session: Annotated[Session, Depends(get_session)],
 ):
     if username.strip() == "":
-        raise ToastException("Username cannot be empty", type="error")
+        raise ToastException(translate("Username cannot be empty"), type="error")
 
     try:
         raise_for_invalid_password(session, password, confirm_password)
     except HTTPException as e:
-        raise ToastException(e.detail, type="error") from e
+        raise ToastException(translate(str(e.detail)), type="error") from e
 
     user = create_user(username, password, GroupEnum.admin, root=True)
     session.add(user)

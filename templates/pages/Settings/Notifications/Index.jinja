@@ -10,7 +10,7 @@
 
 <div class="settings-card flex flex-col gap-4">
     <h2 class="text-lg font-semibold">
-        Notifications
+        {{ t("Notifications") }}
     </h2>
     <form id="add-notification-form"
           class="flex flex-col gap-2"
@@ -20,7 +20,7 @@
           hx-on::after-request="if (event.detail.successful && event.detail.target?.id === 'notification-list') this.reset()"
           x-data="{ body_type: '{{ body_types[0] }}' }">
         <label for="name">
-            Name<span class="text-error">*</span>
+            {{ t("Name") }}<span class="text-error">*</span>
         </label>
         <input id="name"
                name="name"
@@ -29,7 +29,7 @@
                class="input w-full"
                required />
         <label for="event">
-            Event<span class="text-error">*</span>
+            {{ t("Event") }}<span class="text-error">*</span>
         </label>
         <select id="event" name="event_type" class="select w-full" required>
             {% for e in event_types %}
@@ -39,7 +39,7 @@
             {% endfor %}
         </select>
         <label for="url" class="flex gap-0 flex-col">
-            <span>Notification URL<span class="text-error">*</span></span>
+            <span>{{ t("Notification URL") }}<span class="text-error">*</span></span>
             <br />
             <span class="text-xs font-mono">(http://.../notify/c2h3fg...)</span>
         </label>
@@ -50,7 +50,7 @@
                class="input w-full"
                required />
         <label for="body_type">
-            Body Type<span class="text-error">*</span>
+            {{ t("Body Type") }}<span class="text-error">*</span>
         </label>
         <select id="body_type"
                 name="body_type"
@@ -64,9 +64,9 @@
             {% endfor %}
         </select>
         <label for="body">
-            Body<span class="text-error">*</span>
+            {{ t("Body") }}<span class="text-error">*</span>
             <template x-if="body_type === 'json'">
-                <span class="text-xs text-error">(JSON format)</span>
+                <span class="text-xs text-error">{{ t("(JSON format)") }}</span>
             </template>
         </label>
         <textarea id="body"
@@ -77,8 +77,8 @@
                   :class="{ 'font-mono': body_type === 'json' }"
                   placeholder="{&quot;{eventType}&quot;: {&quot;book&quot;: &quot;{bookTitle}&quot;}}"></textarea>
         <label for="headers">
-            Headers
-            <span class="text-xs">(JSON format, optional)</span>
+            {{ t("Headers") }}
+            <span class="text-xs">{{ t("(JSON format, optional)") }}</span>
         </label>
         <input id="headers"
                name="headers"
@@ -87,17 +87,17 @@
                placeholder="{&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;password123&quot;}"
                pattern="{{ json_regexp }}" />
         <p class="flex flex-col text-xs opacity-60">
-            Possible event variables:
+            {{ t("Possible event variables:") }}
             <span class="font-mono">
                 eventType, eventUser, eventUserExtraData, joinedUsers, joinedUsersExtraData,
                 bookTitle, bookAuthors, bookCover, bookNarrators, bookASIN,
                 torrentInfoHash, sourceSizeMB, sourceTitle, indexerName, sourceProtocol
             </span>
-            <span class="mt-1">Failed fulfillment event additionally has:</span>
+            <span class="mt-1">{{ t("Failed fulfillment event additionally has:") }}</span>
             <span class="font-mono">errorStatus, errorReason</span>
         </p>
         <button type="submit" class="btn">
-            Add
+            {{ t("Add") }}
         </button>
     </form>
 </div>

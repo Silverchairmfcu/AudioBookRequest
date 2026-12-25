@@ -5,15 +5,15 @@
     counts: WishlistCounts,
 #}
 
-<BaseLayout title={{ title }} user={{ user }}>
+<BaseLayout title={{ t(title) }} user={{ user }}>
 <div class="page-shell flex flex-col gap-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <h1 class="display-title">
-                Wishlist
+                {{ t("Wishlist") }}
             </h1>
             <p class="mt-1 text-sm opacity-60">
-                Everything you have requested and what is ready to listen
+                {{ t("Everything you have requested and what is ready to listen") }}
             </p>
         </div>
         <Wishlist.Tablist page={{ page }} counts={{ counts }} />

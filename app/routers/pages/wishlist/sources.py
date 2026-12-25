@@ -12,6 +12,7 @@ from app.routers.api.requests import download_book as api_download_book
 from app.routers.api.requests import list_sources as api_list_sources
 from app.util.connection import get_connection
 from app.util.db import get_session
+from app.util.i18n import user_locale
 from app.util.redirect import BaseUrlRedirectResponse
 from app.util.templates import catalog_response
 
@@ -47,6 +48,7 @@ async def list_sources(
     if only_body:
         return catalog_response(
             "Wishlist.Sources.Content",
+            locale=user_locale(admin_user),
             result=result,
         )
 

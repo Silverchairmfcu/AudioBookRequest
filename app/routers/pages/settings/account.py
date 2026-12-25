@@ -22,6 +22,7 @@ from app.routers.api.settings.account import delete_api_key as api_delete_api_ke
 from app.routers.api.settings.account import toggle_api_key as api_toggle_api_key
 from app.routers.api.settings.account import update_language as api_update_language
 from app.util.db import get_session
+from app.util.i18n import translate, user_locale
 from app.util.templates import catalog_response, catalog_response_toast
 from app.util.toast import ToastException
 
@@ -63,13 +64,17 @@ def change_language(
             user,
         )
     except HTTPException as e:
-        raise ToastException(str(e.detail), "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(user)), "error"
+        )
 
     updated = session.get(User, user.username)
+    locale = user_locale(updated)
     return catalog_response_toast(
         "Settings.Account.Language",
-        "Language updated",
+        translate("Language updated", locale=locale),
         "success",
+        locale=locale,
         language=updated.language if updated else None,
         languages=AUDIBLE_LANGUAGES,
     )
@@ -101,6 +106,7 @@ def change_password(
         "Settings.Account.ChangePassword",
         "Password changed",
         "success",
+        locale=user_locale(user),
     )
 
 
@@ -110,8 +116,11 @@ def create_new_api_key(
     session: Annotated[Session, Depends(get_session)],
     user: Annotated[DetailedUser, Security(ABRAuth())],
 ):
+    locale = user_locale(user)
     if not name.strip():
-        raise ToastException("API key name cannot be empty", "error")
+        raise ToastException(
+            translate("API key name cannot be empty", locale=locale), "error"
+        )
 
     resp = api_create_new_api_key(CreateAPIKeyRequest(name=name), session, user)
     private_key = resp.key
@@ -122,8 +131,9 @@ def create_new_api_key(
 
     return catalog_response_toast(
         "Settings.Account.APIKeys",
-        f"API key created: {name}",
+        translate("API key created: {name}", locale=locale, name=name),
         "success",
+        locale=locale,
         api_keys=api_keys,
         show_api_key=True,
         new_api_key=private_key,
@@ -139,7 +149,9 @@ def delete_api_key(
     try:
         api_delete_api_key(str(api_key_id), session, user)
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(user)), "error"
+        )
 
     api_keys = session.exec(
         select(APIKey).where(APIKey.user_username == user.username)
@@ -149,6 +161,7 @@ def delete_api_key(
         "Settings.Account.APIKeys",
         "API key deleted",
         "success",
+        locale=user_locale(user),
         api_keys=api_keys,
     )
 
@@ -162,16 +175,20 @@ def toggle_api_key(
     try:
         api_toggle_api_key(str(api_key_id), session, user)
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(user)), "error"
+        )
 
     api_keys = session.exec(
         select(APIKey).where(APIKey.user_username == user.username)
     ).all()
     enabled = next((k.enabled for k in api_keys if k.id == api_key_id), False)
+    locale = user_locale(user)
 
     return catalog_response_toast(
         "Settings.Account.APIKeys",
-        f"API key {'enabled' if enabled else 'disabled'}",
+        translate("API key enabled" if enabled else "API key disabled", locale=locale),
         "success",
+        locale=locale,
         api_keys=api_keys,
     )

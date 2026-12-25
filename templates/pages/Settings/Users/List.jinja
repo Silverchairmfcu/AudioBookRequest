@@ -6,16 +6,14 @@
 
 <div id="user-list" class="settings-card flex flex-col gap-4">
     <h2 class="text-lg font-semibold">
-        Users
+        {{ t("Users") }}
     </h2>
 
     <div class="flex flex-col opacity-60 text-sm">
-        <span class="font-bold">Untrusted:</span> <span>Can search and request files.</span>
-        <span class="font-bold">Trusted:</span> <span>Same as untrused, but if auto-download is enabled the user can start
-        downloads.</span>
-        <span class="font-bold">Admin:</span> <span>Can manage users and settings.</span>
-        <span class="mt-4 font-bold">Note:</span> <span>Extra data changes are updated automatically when input is not
-        focused anymore. The data can be used for some notes or in notification messages as a variable.</span>
+        <span class="font-bold">{{ t("Untrusted:") }}</span> <span>{{ t("Can search and request files.") }}</span>
+        <span class="font-bold">{{ t("Trusted:") }}</span> <span>{{ t("Same as untrused, but if auto-download is enabled the user can start downloads.") }}</span>
+        <span class="font-bold">{{ t("Admin:") }}</span> <span>{{ t("Can manage users and settings.") }}</span>
+        <span class="mt-4 font-bold">{{ t("Note:") }}</span> <span>{{ t("Extra data changes are updated automatically when input is not focused anymore. The data can be used for some notes or in notification messages as a variable.") }}</span>
     </div>
     <div class="max-h-120 overflow-x-auto">
         <table class="table table-pin-rows">
@@ -24,19 +22,19 @@
                     <th>
                     </th>
                     <th>
-                        Username
+                        {{ t("Username") }}
                     </th>
                     <th>
-                        Group
+                        {{ t("Group") }}
                     </th>
                     <th>
-                        Language
+                        {{ t("Language") }}
                     </th>
                     <th>
-                        Extra Data
+                        {{ t("Extra Data") }}
                     </th>
                     <th>
-                        Delete
+                        {{ t("Delete") }}
                     </th>
                 </tr>
             </thead>
@@ -62,19 +60,19 @@
                                     hx-swap="outerHTML">
                                 <option value="untrusted"
                                         {% if u.group.value.__eq__("untrusted") %}selected{% endif %}>
-                                    Untrusted
+                                    {{ t("Untrusted") }}
                                 </option>
                                 <option value="trusted"
                                         {% if u.group.value.__eq__("trusted") %}selected{% endif %}>
-                                    Trusted
+                                    {{ t("Trusted") }}
                                 </option>
                                 <option value="admin"
                                         {% if u.group.value.__eq__("admin") %}selected{% endif %}>
-                                    Admin
+                                    {{ t("Admin") }}
                                 </option>
                                 {% if u.root %}
                                     <option value="admin" selected>
-                                        Root Admin
+                                        {{ t("Root Admin") }}
                                     </option>
                                 {% endif %}
                             </select>
@@ -89,11 +87,11 @@
                                     hx-target="#user-list"
                                     hx-swap="outerHTML">
                                 <option value="any" {% if not u.language %}selected{% endif %}>
-                                    Any
+                                    {{ t("Any") }}
                                 </option>
                                 {% for value, label in languages.items() %}
                                     <option value="{{ value }}" {% if u.language == value %}selected{% endif %}>
-                                        {{ label }}
+                                        {{ t(label) }}
                                     </option>
                                 {% endfor %}
                             </select>
@@ -103,14 +101,14 @@
                                    class="input w-full"
                                    value="{{ u.extra_data or '' }}"
                                    name="extra_data"
-                                   placeholder="Extra data"
+                                   placeholder="{{ t("Extra data") }}"
                                    hx-patch="{{ base_url }}/settings/users/hx-update/{{ u.username }}"
                                    hx-trigger="change delay:500ms"
                                    hx-disabled-elt="this"
                                    hx-target="#user-list"
                                    hx-swap="outerHTML" />
                         </td>
-                        <td {% if u.root %}title="Can't delete the root admin" {% elif u.is_self(user.username) %} title="Can't delete yourself" {% endif %}>
+                        <td {% if u.root %}title="{{ t("Can't delete the root admin") }}" {% elif u.is_self(user.username) %} title="{{ t("Can't delete yourself") }}" {% endif %}>
                             <button class="btn btn-square btn-ghost"
                                     onclick="delete_modal_{{ loop.index }}.showModal()"
                                     {% if u.is_self(user.username) or u.root %}disabled{% endif %}>
@@ -119,28 +117,28 @@
                             <dialog id="delete_modal_{{ loop.index }}" class="modal">
                                 <div class="modal-box">
                                     <h3 class="text-lg font-bold">
-                                        Are you sure you want to delete a user?
+                                        {{ t("Are you sure you want to delete a user?") }}
                                     </h3>
                                     <div class="grid grid-cols-2 py-4">
-                                        <span class="font-semibold mr-2">Username</span><span class="font-mono">{{ u.username }}</span>
-                                        <span class="font-semibold mr-2">Group</span><span class="font-mono">{{ u.group.value.capitalize() }}</span>
+                                        <span class="font-semibold mr-2">{{ t("Username") }}</span><span class="font-mono">{{ u.username }}</span>
+                                        <span class="font-semibold mr-2">{{ t("Group") }}</span><span class="font-mono">{{ u.group.value.capitalize() }}</span>
                                     </div>
                                     <form method="dialog" class="flex justify-between">
                                         <button class="btn">
-                                            Cancel
+                                            {{ t("Cancel") }}
                                         </button>
                                         <button class="btn bg-primary"
                                                 hx-delete="{{ base_url }}/settings/users/hx-delete/{{ u.username }}"
                                                 hx-disabled-elt="this"
                                                 hx-target="#user-list"
                                                 hx-swap="outerHTML">
-                                            Delete
+                                            {{ t("Delete") }}
                                         </button>
                                     </form>
                                 </div>
                                 <form method="dialog" class="modal-backdrop">
                                     <button>
-                                        close
+                                        {{ t("Close") }}
                                     </button>
                                 </form>
                             </dialog>

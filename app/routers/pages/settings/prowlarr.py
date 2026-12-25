@@ -32,6 +32,7 @@ from app.routers.api.settings.prowlarr import (
 )
 from app.util.connection import get_connection
 from app.util.db import get_session
+from app.util.i18n import user_locale
 from app.util.templates import catalog_response, catalog_response_toast
 
 router = APIRouter(prefix="/prowlarr")
@@ -128,6 +129,7 @@ def update_indexer_categories(
         "Settings.Prowlarr.Category",
         "Categories updated",
         "success",
+        locale=user_locale(admin_user),
         indexer_categories=indexer_categories,
         selected_categories=selected,
     )
@@ -153,6 +155,7 @@ async def update_selected_indexers(
         "Settings.Prowlarr.Indexer",
         "Indexers updated",
         "success",
+        locale=user_locale(admin_user),
         indexers=indexers,
         selected_indexers=selected_indexers,
     )

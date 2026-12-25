@@ -23,19 +23,13 @@
     </h2>
     <div class="text-xs opacity-60 flex flex-col gap-1">
         <p>
-            ABR uses one download backend at a time. You can choose between Prowlarr and Chaptarr.
+            {{ t("ABR uses one download backend at a time. You can choose between Prowlarr and Chaptarr.") }}
         </p>
         <p>
-            <strong>Prowlarr:</strong> ABR will try to find downloads using the indexers set up in Prowlarr,
-            and then send the download request to the download client configured in Prowlarr.
-            ABR does not handle any file moving.
+            <strong>Prowlarr:</strong> {{ t("ABR will try to find downloads using the indexers set up in Prowlarr, and then send the download request to the download client configured in Prowlarr. ABR does not handle any file moving.") }}
         </p>
         <p>
-            <strong>Chaptarr:</strong> ABR simply hands over the ASIN of a book to Chaptarr.
-            Chaptarr will then try to find the book, download it, and handle any file moving.
-            ABR does not follow the full lifecycle of a download:
-            If Chaptarr successfully adds a requested book to its library, the ABR request will be deemed successful,
-            even if Chaptarr itself fails to download the book afterwards.
+            <strong>Chaptarr:</strong> {{ t("ABR simply hands over the ASIN of a book to Chaptarr. Chaptarr will then try to find the book, download it, and handle any file moving. ABR does not follow the full lifecycle of a download: If Chaptarr successfully adds a requested book to its library, the ABR request will be deemed successful, even if Chaptarr itself fails to download the book afterwards.") }}
         </p>
     </div>
 
@@ -60,11 +54,11 @@
     {% if download_backend == "prowlarr" %}
         {% if prowlarr_misconfigured %}
             <p class="text-red-400">
-                Prowlarr is misconfigured. Please configure it.
+                {{ t("Prowlarr is misconfigured. Please configure it.") }}
             </p>
         {% endif %}
         <label for="prowlarr-api-key">
-            API Key
+            {{ t("API Key") }}
         </label>
         <form class="join w-full"
               hx-put="{{ base_url }}/settings/prowlarr/hx-api-key"
@@ -78,14 +72,14 @@
                    required />
             <button id="api-button" class="join-item btn">
                 {% if prowlarr_api_key %}
-                    Update
+                    {{ t("Update") }}
                 {% else %}
-                    Add
+                    {{ t("Add") }}
                 {% endif %}
             </button>
         </form>
         <label for="prowlarr-base-url" class="pt-2">
-            Base URL
+            {{ t("Base URL") }}
         </label>
         <form class="join w-full"
               hx-put="{{ base_url }}/settings/prowlarr/hx-base-url"
@@ -100,9 +94,9 @@
                    required />
             <button id="base-url-button" class="join-item btn">
                 {% if prowlarr_base_url %}
-                    Update
+                    {{ t("Update") }}
                 {% else %}
-                    Add
+                    {{ t("Add") }}
                 {% endif %}
             </button>
         </form>
@@ -113,14 +107,14 @@
     {% else %}
         {% if not chaptarr_configured %}
             <p class="text-red-400">
-                Chaptarr is selected but not configured. Enter its base URL and API key.
+                {{ t("Chaptarr is selected but not configured. Enter its base URL and API key.") }}
             </p>
         {% endif %}
         <p class="text-xs opacity-60">
-            Chaptarr needs an audiobook root folder and a quality profile configured.
+            {{ t("Chaptarr needs an audiobook root folder and a quality profile configured.") }}
         </p>
         <label for="chaptarr-api-key">
-            API Key
+            {{ t("API Key") }}
         </label>
         <form class="join w-full"
               hx-put="{{ base_url }}/settings/chaptarr/hx-api-key"
@@ -134,14 +128,14 @@
                    required />
             <button id="chaptarr-api-key-button" class="join-item btn">
                 {% if chaptarr_api_key %}
-                    Update
+                    {{ t("Update") }}
                 {% else %}
-                    Add
+                    {{ t("Add") }}
                 {% endif %}
             </button>
         </form>
         <label for="chaptarr-base-url" class="pt-2">
-            Base URL
+            {{ t("Base URL") }}
         </label>
         <form class="join w-full"
               hx-put="{{ base_url }}/settings/chaptarr/hx-base-url"
@@ -156,19 +150,19 @@
                    required />
             <button id="chaptarr-base-url-button" class="join-item btn">
                 {% if chaptarr_base_url %}
-                    Update
+                    {{ t("Update") }}
                 {% else %}
-                    Add
+                    {{ t("Add") }}
                 {% endif %}
             </button>
         </form>
         {% if chaptarr_configured %}
             <p class="text-xs pt-2">
-                Status:
+                {{ t("Status:") }}
                 {% if chaptarr_connected %}
-                    <span class="text-success">connected</span>
+                    <span class="text-success">{{ t("connected") }}</span>
                 {% else %}
-                    <span class="text-error">unreachable</span>
+                    <span class="text-error">{{ t("unreachable") }}</span>
                 {% endif %}
             </p>
         {% endif %}

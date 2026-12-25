@@ -4,19 +4,19 @@
     auto_download: bool,
 #}
 
-<BaseLayout title="Manual Entry" user={{ user }}>
+<BaseLayout title={{ t("Manual Entry") }} user={{ user }}>
 <div class="page-shell flex flex-col items-center gap-6">
     <div class="flex w-full max-w-xl flex-col gap-1">
         <a preload
            href="{{ base_url }}/search"
            class="link link-hover mb-2 w-fit text-sm font-semibold opacity-60">
-            &lt; Back to search
+            &lt; {{ t("Back to search") }}
         </a>
         <h1 class="display-title">
-            Manual Request
+            {{ t("Manual Request") }}
         </h1>
         <p class="text-sm opacity-60">
-            Add an audiobook that is not available on Audible.
+            {{ t("Add an audiobook that is not available on Audible.") }}
         </p>
     </div>
     <Manual.Form book={{ book }} auto_download={{ auto_download }} />

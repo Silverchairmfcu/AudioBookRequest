@@ -68,11 +68,11 @@
     }
 ] %}
 
-<BaseLayout title={{ title }} user={{ user }} full_height={{ fill }}>
+<BaseLayout title={{ t(title) }} user={{ user }} full_height={{ fill }}>
 
 {% if version %}
     <button class="fixed bottom-20 right-3 z-40 cursor-pointer rounded-full border border-base-content/10 bg-base-200/80 px-2.5 py-1 font-mono text-[11px] font-semibold text-base-content/60 shadow-sm backdrop-blur-md transition-colors duration-150 hover:text-base-content lg:bottom-4 lg:right-4"
-            title="Changelog"
+            title="{{ t("Changelog") }}"
             onclick="changelog_modal.showModal()">
         v{{ version }}
     </button>
@@ -82,14 +82,14 @@
             <div class="modal-action">
                 <form method="dialog">
                     <button class="btn rounded-full">
-                        Close
+                        {{ t("Close") }}
                     </button>
                 </form>
             </div>
         </div>
         <form method="dialog" class="modal-backdrop">
             <button>
-                close
+                {{ t("Close") }}
             </button>
         </form>
     </dialog>
@@ -98,14 +98,15 @@
 <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-3 pt-4 pb-8 sm:px-5 md:pt-8 {% if fill %}min-h-0 flex-1{% endif %}"
      {% if fill %}style="flex: 1 1 0%; min-height: 0"{% endif %}>
     {% if user.is_admin() %}
-        <nav class="settings-mobile-nav lg:hidden" aria-label="Settings sections">
+        <nav class="settings-mobile-nav lg:hidden"
+             aria-label="{{ t("Settings sections") }}">
             {% for group in nav_groups %}
                 {% for item in group.links %}
                     <a preload
                        href="{{ base_url }}{{ item.href }}"
                        class="settings-nav-item"
                        {% if page==item.id %}aria-current="page"{% endif %}>
-                        {{ item.label }}
+                        {{ t(item.label) }}
                     </a>
                 {% endfor %}
             {% endfor %}
@@ -119,19 +120,19 @@
                     <a preload
                        href="{{ base_url }}/settings/account"
                        class="flex items-center gap-2 px-2 pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-base-content/45">
-                        Settings
+                        {{ t("Settings") }}
                     </a>
                     {% for group in nav_groups %}
                         <div class="flex flex-col gap-0.5">
                             <span class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-base-content/40">
-                                {{ group.label }}
+                                {{ t(group.label) }}
                             </span>
                             {% for item in group.links %}
                                 <a preload
                                    href="{{ base_url }}{{ item.href }}"
                                    class="settings-nav-item"
                                    {% if page==item.id %}aria-current="page"{% endif %}>
-                                    {{ item.label }}
+                                    {{ t(item.label) }}
                                 </a>
                             {% endfor %}
                         </div>

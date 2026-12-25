@@ -13,6 +13,7 @@ from app.routers.api.requests import (
     update_manual_request,
 )
 from app.util.db import get_session
+from app.util.i18n import user_locale
 from app.util.templates import catalog_response, catalog_response_toast
 
 router = APIRouter(prefix="/manual")
@@ -69,6 +70,7 @@ async def add_manual(
         "Manual.Form",
         "Successfully added request",
         "success",
+        locale=user_locale(user),
         book=None,
         auto_download=auto_download,
     )

@@ -16,7 +16,7 @@
       hx-target="this">
     <div class="w-full flex items-center justify-between gap-2 border-t pt-2 border-base-200">
         <label for="auto-download">
-            Auto Download
+            {{ t("Auto Download") }}
         </label>
         <input id="auto-download"
                name="auto_download"
@@ -25,10 +25,10 @@
                {% if auto_download %}checked{% endif %} />
     </div>
     <p class="text-xs opacity-60">
-        Automatically forward requests from trusted users to Chaptarr, or try to find a suitable download using Prowlarr.
+        {{ t("Automatically forward requests from trusted users to Chaptarr, or try to find a suitable download using Prowlarr.") }}
     </p>
     <h3 class="border-t pt-2 border-base-200">
-        Quality <span class="text-xs">(kbit/s)</span>
+        {{ t("Quality") }} <span class="text-xs">(kbit/s)</span>
     </h3>
     <div>
         <label for="flac-range">
@@ -116,7 +116,7 @@
     </div>
     <div>
         <label for="unknown_audio-range">
-            Unknown Audio
+            {{ t("Unknown Audio") }}
         </label>
         <div class="flex w-full items-center">
             <input id="unknown_audio-from"
@@ -145,7 +145,7 @@
     </div>
     <div>
         <label for="unknown-range">
-            Unknown
+            {{ t("Unknown") }}
         </label>
         <div class="flex w-full items-center">
             <input id="unknown-from"
@@ -173,7 +173,7 @@
     </div>
     <div class="w-full flex items-center justify-between">
         <label for="min-seeders">
-            Min Seeders
+            {{ t("Min Seeders") }}
         </label>
         <input id="min-seeders"
                name="min_seeders"
@@ -184,7 +184,7 @@
     </div>
     <div class="w-full flex items-center justify-between">
         <label for="name-ratio">
-            Author/Narrator Similarity Ratio
+            {{ t("Author/Narrator Similarity Ratio") }}
         </label>
         <input id="name-ratio"
                name="name_ratio"
@@ -195,7 +195,7 @@
     </div>
     <div class="w-full flex items-center justify-between">
         <label for="title-ratio">
-            Title Similarity Ratio
+            {{ t("Title Similarity Ratio") }}
         </label>
         <input id="title-ratio"
                name="title_ratio"
@@ -205,6 +205,6 @@
                value="{{ title_ratio }}" />
     </div>
     <button id="save-button" type="submit" class="btn btn-primary">
-        Save
+        {{ t("Save") }}
     </button>
 </form>

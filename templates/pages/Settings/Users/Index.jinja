@@ -9,8 +9,7 @@
 
 {% if is_oidc %}
     <p class="text-error font-semibold">
-        OpenID Connect is enabled. Users will be automatically created when they log in.
-        If a user has a group assigned on the authentication server, it will override their group here.
+        {{ t("OpenID Connect is enabled. Users will be automatically created when they log in. If a user has a group assigned on the authentication server, it will override their group here.") }}
     </p>
 {% endif %}
 <form id="create-user-form"
@@ -21,10 +20,10 @@
       hx-swap="outerHTML"
       hx-disabled-elt="#submit">
     <h2 class="text-lg font-semibold">
-        Create user
+        {{ t("Create user") }}
     </h2>
     <label for="username">
-        Username
+        {{ t("Username") }}
     </label>
     <input id="username"
            name="username"
@@ -33,7 +32,7 @@
            class="input w-full"
            required />
     <label for="password">
-        Password
+        {{ t("Password") }}
     </label>
     <input id="password"
            name="password"
@@ -41,34 +40,34 @@
            class="input w-full"
            required />
     <label for="create-language">
-        Language
+        {{ t("Language") }}
     </label>
     <select id="create-language" name="language" class="select w-full">
         <option value="" selected>
-            Any language
+            {{ t("Any language") }}
         </option>
         {% for value, label in languages.items() %}
             <option value="{{ value }}">
-                {{ label }}
+                {{ t(label) }}
             </option>
         {% endfor %}
     </select>
     <label for="select-group">
-        Group
+        {{ t("Group") }}
     </label>
     <select id="select-group" name="group" class="select w-full" required>
         <option value="untrusted" selected>
-            Untrusted
+            {{ t("Untrusted") }}
         </option>
         <option value="trusted">
-            Trusted
+            {{ t("Trusted") }}
         </option>
         <option value="admin">
-            Admin
+            {{ t("Admin") }}
         </option>
     </select>
     <button id="submit" class="btn btn-primary" type="submit">
-        Create user
+        {{ t("Create user") }}
     </button>
 </form>
 

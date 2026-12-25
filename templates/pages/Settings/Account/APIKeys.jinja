@@ -16,10 +16,10 @@
                 navigator.clipboard.writeText(apiKey);
                 const copiedText = document.getElementById('copy-button');
                 copiedText.classList.add('btn-success');
-                copiedText.textContent = 'Copied!';
+                copiedText.textContent = {{ t("Copied!") | tojson }};
                 setTimeout(() => {
                     copiedText.classList.remove('btn-success');
-                    copiedText.textContent = 'Copy';
+                    copiedText.textContent = {{ t("Copy") | tojson }};
                     beingCopied = false;
                 }, 2000);
             }
@@ -27,23 +27,23 @@
     {% endif %}
 
     <h2 class="text-lg font-semibold">
-        API Keys
+        {{ t("API Keys") }}
     </h2>
     <p class="mb-4 text-sm opacity-60">
-        API keys allow external applications to access your account.
+        {{ t("API keys allow external applications to access your account.") }}
     </p>
     <form id="create-api-key-form"
           class="flex flex-col gap-2 mb-4"
           hx-post="{{ base_url }}/settings/account/hx-api-key"
           hx-target="#api_keys">
-        <div class="flex gap-2">
+        <div class="flex flex-col gap-2 sm:flex-row">
             <input name="name"
                    type="text"
-                   placeholder="API Key Name"
+                   placeholder="{{ t("API Key Name") }}"
                    class="input w-full"
                    required />
-            <button type="submit" class="btn btn-primary">
-                Create API Key
+            <button type="submit" class="btn btn-primary shrink-0">
+                {{ t("Create API Key") }}
             </button>
         </div>
     </form>
@@ -51,7 +51,7 @@
         <div class="card-panel mb-4 p-4">
             <div class="flex flex-col gap-2">
                 <p>
-                    <strong>Your new API key:</strong>
+                    <strong>{{ t("Your new API key:") }}</strong>
                 </p>
                 <div class="flex gap-2">
                     <code class="bg-base-200 p-2 rounded flex-1">{{ new_api_key }}</code>
@@ -59,12 +59,12 @@
                         <button id="copy-button"
                                 onclick="copyAPIKey('{{ new_api_key }}')"
                                 class="btn text-xs transition-all duration-500 min-w-20">
-                            Copy
+                            {{ t("Copy") }}
                         </button>
                     </div>
                 </div>
                 <p class="text-sm text-error">
-                    <strong>Important:</strong> This is the only time you'll see this key. Store it securely!
+                    <strong>{{ t("Important:") }}</strong> {{ t("This is the only time you'll see this key. Store it securely!") }}
                 </p>
             </div>
         </div>
@@ -75,19 +75,19 @@
                 <thead>
                     <tr>
                         <th>
-                            Name
+                            {{ t("Name") }}
                         </th>
                         <th>
-                            Created
+                            {{ t("Created") }}
                         </th>
                         <th>
-                            Last Used
+                            {{ t("Last Used") }}
                         </th>
                         <th>
-                            Status
+                            {{ t("Status") }}
                         </th>
                         <th>
-                            Actions
+                            {{ t("Actions") }}
                         </th>
                     </tr>
                 </thead>
@@ -104,15 +104,15 @@
                                 {% if api_key.last_used %}
                                     {{ api_key.last_used.strftime("%Y-%m-%d %H:%M") }} GMT
                                 {% else %}
-                                    Never
+                                    {{ t("Never") }}
                                 {% endif %}
                             </td>
                             <td>
                                 <span class="badge {% if api_key.enabled %}badge-success{% else %}badge-error{% endif %}">
                                     {% if api_key.enabled %}
-                                        Enabled
+                                        {{ t("Enabled") }}
                                     {% else %}
-                                        Disabled
+                                        {{ t("Disabled") }}
                                     {% endif %}
                                 </span>
                             </td>
@@ -122,47 +122,47 @@
                                             hx-target="#api_keys"
                                             class="btn btn-sm">
                                         {% if api_key.enabled %}
-                                            Disable
+                                            {{ t("Disable") }}
                                         {% else %}
-                                            Enable
+                                            {{ t("Enable") }}
                                         {% endif %}
                                     </button>
                                     <button onclick="delete_api_key_modal_{{ loop.index }}.showModal()"
                                             class="btn btn-sm btn-error">
-                                        Delete
+                                        {{ t("Delete") }}
                                     </button>
                                     <dialog id="delete_api_key_modal_{{ loop.index }}" class="modal">
                                         <div class="modal-box">
                                             <h3 class="text-lg font-bold">
-                                                Are you sure you want to delete this API key?
+                                                {{ t("Are you sure you want to delete this API key?") }}
                                             </h3>
                                             <div class="grid grid-cols-2 py-4">
-                                                <span class="font-semibold mr-2">Name</span><span class="font-mono">{{ api_key.name }}</span>
-                                                <span class="font-semibold mr-2">Created</span><span class="font-mono">{{ api_key.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
-                                                <span class="font-semibold mr-2">Last Used</span>
+                                                <span class="font-semibold mr-2">{{ t("Name") }}</span><span class="font-mono">{{ api_key.name }}</span>
+                                                <span class="font-semibold mr-2">{{ t("Created") }}</span><span class="font-mono">{{ api_key.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+                                                <span class="font-semibold mr-2">{{ t("Last Used") }}</span>
                                                 <span class="font-mono">
                                                     {% if api_key.last_used %}
                                                         {{ api_key.last_used.strftime("%Y-%m-%d %H:%M") }} GMT
                                                     {% else %}
-                                                        Never
+                                                        {{ t("Never") }}
                                                     {% endif %}
                                                 </span>
                                             </div>
                                             <form method="dialog" class="flex justify-between">
                                                 <button class="btn">
-                                                    Cancel
+                                                    {{ t("Cancel") }}
                                                 </button>
                                                 <button class="btn bg-error"
                                                         hx-delete="{{ base_url }}/settings/account/hx-api-key/{{ api_key.id }}"
                                                         hx-disabled-elt="this"
                                                         hx-target="#api_keys">
-                                                    Delete
+                                                    {{ t("Delete") }}
                                                 </button>
                                             </form>
                                         </div>
                                         <form method="dialog" class="modal-backdrop">
                                             <button>
-                                                close
+                                                {{ t("Close") }}
                                             </button>
                                         </form>
                                     </dialog>
@@ -175,7 +175,7 @@
         </div>
     {% else %}
         <p class="text-sm opacity-60">
-            No API keys created yet.
+            {{ t("No API keys created yet.") }}
         </p>
     {% endif %}
 </div>

@@ -9,7 +9,7 @@
     suggestions: list[str] = [],
 #}
 
-<BaseLayout title="Search" user={{ user }}>
+<BaseLayout title={{ t("Search") }} user={{ user }}>
 <script>
     const onSearch = () => {
         document.getElementById("search").disabled = true;
@@ -26,17 +26,17 @@
     <div class="flex w-full items-center justify-between gap-3">
         <div>
             <h1 class="display-title">
-                Search
+                {{ t("Search") }}
             </h1>
             <p class="mt-1 text-sm opacity-60">
-                Find audiobooks on Audible and request them
+                {{ t("Find audiobooks on Audible and request them") }}
             </p>
         </div>
         <a preload
            href="{{ base_url }}/search/manual"
-           title="Manually add request"
+           title="{{ t("Add manually") }}"
            class="btn gap-1.5 rounded-full">
-            Manual
+            {{ t("Manual") }}
             <icons.Plus />
         </a>
     </div>
@@ -50,7 +50,8 @@
             </span>
             <input name="q"
                    class="input h-11 w-full border-0 bg-transparent pl-10 shadow-none focus:shadow-none"
-                   placeholder="Book name..."
+                   placeholder="{{ t("Book name...") }}"
+                   aria-label="{{ t("Book name...") }}"
                    {% if not search_term %}autofocus{% endif %}
                    value="{{ search_term }}"
                    spellcheck="false"
@@ -66,7 +67,7 @@
         </div>
         <select class="select h-11 w-16 rounded-full border-0 bg-base-100/70 text-sm font-semibold uppercase sm:w-20"
                 name="region"
-                aria-label="Audible region">
+                aria-label="{{ t("Audible region") }}">
             {% for region in audible_regions.keys() %}
                 <option value="{{ region }}"
                         {% if region.__eq__(selected_region) %}selected="selected"{% endif %}>
@@ -77,7 +78,7 @@
         <button id="search"
                 class="btn btn-primary h-11 rounded-full px-5"
                 type="submit">
-            <span id="search-text">Search</span>
+            <span id="search-text">{{ t("Search") }}</span>
             <span id="search-spinner" class="loading hidden"></span>
         </button>
     </form>
@@ -97,19 +98,19 @@
             <div class="join rounded-full">
                 <button class="join-item btn rounded-l-full"
                         onclick="onPageChange('{{ page-1 }}')"
-                        aria-label="Previous page"
+                        aria-label="{{ t("Previous page") }}"
                         {% if page.__eq__(0) %}disabled{% endif %}>
                     <icons.ChevronLeft />
                 </button>
                 <button class="join-item btn flex flex-col gap-0"
                         onclick="onPageChange('{{ 0 }}')"
                         {% if page.__eq__(0) %}disabled{% endif %}>
-                    Page {{ page+1 }}
-                    <span class="text-[0.55rem] font-medium opacity-60">back to first</span>
+                    {{ t("Page {page}", page=page + 1) }}
+                    <span class="text-[0.55rem] font-medium opacity-60">{{ t("back to first") }}</span>
                 </button>
                 <button class="join-item btn rounded-r-full"
                         onclick="onPageChange('{{ page+1 }}')"
-                        aria-label="Next page">
+                        aria-label="{{ t("Next page") }}">
                     <icons.ChevronRight />
                 </button>
             </div>
@@ -119,15 +120,14 @@
     {% if not search_results %}
         <div class="mx-auto flex min-h-[45vh] max-w-md flex-col items-center justify-center gap-2 text-center">
             {% if search_term %}
-                <span class="text-xl font-semibold">No results found</span>
+                <span class="text-xl font-semibold">{{ t("No results found") }}</span>
                 <span class="text-sm opacity-70">
-                    No audiobooks were found. Do note, that internally Audible is used for
-                    searching. If the book doesn't exist on Audible it'll have to be added
-                    <a class="link link-primary" preload href="{{ base_url }}/search/manual">manually</a>.
+                    {{ t("No audiobooks were found. The search uses Audible internally, so books that do not exist on Audible have to be added manually.") }}
+                    <a class="link link-primary" preload href="{{ base_url }}/search/manual">{{ t("Add manually") }}</a>
                 </span>
             {% else %}
-                <span class="text-xl font-semibold">Perform a search</span>
-                <span class="text-sm opacity-60">Nothing has been searched yet.</span>
+                <span class="text-xl font-semibold">{{ t("Perform a search") }}</span>
+                <span class="text-sm opacity-60">{{ t("Nothing has been searched yet.") }}</span>
             {% endif %}
         </div>
     {% endif %}

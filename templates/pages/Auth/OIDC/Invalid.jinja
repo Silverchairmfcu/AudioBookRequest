@@ -2,26 +2,26 @@
     error: str,
 #}
 
-<BaseLayout hide_navbar title="Invalid OIDC Settings">
+<BaseLayout hide_navbar title={{ t("Invalid OIDC Settings") }}>
 <div class="auth-shell">
     <div class="auth-card flex flex-col items-center gap-4 text-center">
         <span class="brand-mark scale-125">
             <icons.Logo />
         </span>
         <h1 class="text-2xl font-bold tracking-tight">
-            Invalid OIDC Settings
+            {{ t("Invalid OIDC Settings") }}
         </h1>
         <p class="text-sm opacity-70">
-            The OIDC configuration is invalid!
+            {{ t("The OIDC configuration is invalid!") }}
         </p>
         <p class="w-full break-words rounded-xl border border-error/30 bg-error/10 px-3 py-2 text-xs">
-            Error: <span class="font-mono text-error">{{ error }}</span>
+            {{ t("Error:") }} <span class="font-mono text-error">{{ error }}</span>
         </p>
         <p class="text-sm opacity-70">
-            Log in with a root admin account as a backup:
+            {{ t("Log in with a root admin account as a backup:") }}
         </p>
         <a class="btn btn-primary w-full rounded-full"
-           href="{{ base_url }}/login?backup=1">Backup Login</a>
+           href="{{ base_url }}/login?backup=1">{{ t("Backup Login") }}</a>
     </div>
 </div>
 </BaseLayout>

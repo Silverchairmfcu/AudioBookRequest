@@ -47,20 +47,21 @@
 
 <div class="flex flex-col gap-5">
     <h2 class="text-lg font-semibold">
-        Download
+        {{ t("Download") }}
     </h2>
     <Settings.Download.Sliders auto_download={{ auto_download }} flac_range={{ flac_range }} m4b_range={{ m4b_range }} mp3_range={{ mp3_range }} unknown_audio_range={{ unknown_audio_range }} unknown_range={{ unknown_range }} min_seeders={{ min_seeders }} name_ratio={{ name_ratio }} title_ratio={{ title_ratio }} />
 
     <Settings.Download.IndexerFlags indexer_flags={{ indexer_flags }} />
     <div class="settings-card flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-error">
-            Danger Zone
+            {{ t("Danger Zone") }}
         </h2>
         <button type="button"
                 class="btn btn-error"
                 hx-delete="{{ base_url }}/settings/download"
+                hx-confirm="{{ t("Are you sure you want to reset the download settings?") }}"
                 hx-disabled-elt="this">
-            Reset download settings
+            {{ t("Reset download settings") }}
         </button>
     </div>
 </div>

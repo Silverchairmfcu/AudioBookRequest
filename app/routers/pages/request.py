@@ -11,6 +11,7 @@ from app.routers.api.requests import create_request
 from app.util.censor import censor
 from app.util.connection import get_connection
 from app.util.db import get_session
+from app.util.i18n import translate, user_locale
 from app.util.log import logger
 from app.util.templates import catalog_response
 from app.util.toast import ToastException
@@ -42,7 +43,7 @@ async def add_request(
             username=censor(user.username),
             asin=asin,
         )
-        raise ToastException(e.detail) from e
+        raise ToastException(translate(str(e.detail), locale=user_locale(user))) from e
 
     resolved_region = region or get_region_from_settings()
 

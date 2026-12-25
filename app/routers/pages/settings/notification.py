@@ -27,6 +27,7 @@ from app.routers.api.settings.notifications import (
     toggle_notification as api_toggle_notification,
 )
 from app.util.db import get_session
+from app.util.i18n import translate, user_locale
 from app.util.templates import catalog_response
 from app.util.toast import ToastException
 
@@ -59,6 +60,7 @@ def _list_notifications(
     body_types = [e.value for e in NotificationBodyTypeEnum]
     return catalog_response(
         "Settings.Notifications.List",
+        locale=user_locale(admin_user),
         notifications=notifications,
         event_types=event_types,
         body_types=body_types,
@@ -91,7 +93,9 @@ def add_notification(
             admin_user,
         )
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        )
     return _list_notifications(session, admin_user)
 
 
@@ -122,7 +126,9 @@ def update_notification(
             admin_user,
         )
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        )
     return _list_notifications(session, admin_user)
 
 
@@ -135,7 +141,9 @@ def toggle_notification(
     try:
         api_toggle_notification(notification_id, session, admin_user)
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        )
 
     return _list_notifications(session, admin_user)
 
@@ -149,7 +157,9 @@ def delete_notification(
     try:
         api_delete_notification(notification_id, session, admin_user)
     except HTTPException as e:
-        raise ToastException(e.detail, "error")
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        )
 
     return _list_notifications(session, admin_user)
 
@@ -163,6 +173,8 @@ async def test_notification(
     try:
         await api_test_notification_id(notification_id, session, admin_user)
     except HTTPException as e:
-        raise ToastException(e.detail, "error") from None
+        raise ToastException(
+            translate(str(e.detail), locale=user_locale(admin_user)), "error"
+        ) from None
 
     return Response(status_code=204)

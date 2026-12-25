@@ -14,7 +14,7 @@
         Audiobookshelf
     </h2>
     <label for="abs-api-token">
-        API Token
+        {{ t("API Token") }}
     </label>
     <form class="join w-full"
           hx-put="{{ base_url }}/settings/audiobookshelf/hx-api-token"
@@ -28,14 +28,14 @@
                required />
         <button id="abs-api-token-button" class="join-item btn">
             {% if abs_api_token %}
-                Update
+                {{ t("Update") }}
             {% else %}
-                Add
+                {{ t("Add") }}
             {% endif %}
         </button>
     </form>
     <label for="abs-base-url" class="pt-2">
-        Base URL
+        {{ t("Base URL") }}
     </label>
     <form class="join w-full"
           hx-put="{{ base_url }}/settings/audiobookshelf/hx-base-url"
@@ -49,14 +49,14 @@
                required />
         <button id="abs-base-url-button" class="join-item btn">
             {% if abs_base_url %}
-                Update
+                {{ t("Update") }}
             {% else %}
-                Add
+                {{ t("Add") }}
             {% endif %}
         </button>
     </form>
     <label for="abs-library" class="pt-2">
-        Library
+        {{ t("Library") }}
     </label>
     <form class="join w-full"
           hx-put="{{ base_url }}/settings/audiobookshelf/hx-library"
@@ -64,7 +64,7 @@
         <select id="abs-library" name="library_id" class="select join-item w-full">
             {% if not abs_libraries or not abs_libraries|length %}
                 <option disabled selected>
-                    Enter URL and API token first
+                    {{ t("Enter URL and API token first") }}
                 </option>
             {% endif %}
             {% for lib in abs_libraries %}
@@ -76,12 +76,12 @@
             {% endfor %}
         </select>
         <button id="abs-library-button" class="join-item btn">
-            Save
+            {{ t("Save") }}
         </button>
     </form>
     <div class="form-control pt-4">
         <label class="label cursor-pointer">
-            <span class="label-text">Use ABS to mark existing books as downloaded</span>
+            <span class="label-text">{{ t("Use ABS to mark existing books as downloaded") }}</span>
             <input hx-put="{{ base_url }}/settings/audiobookshelf/hx-check-downloaded"
                    type="checkbox"
                    name="check_downloaded"
@@ -90,13 +90,10 @@
                    hx-trigger="change" />
         </label>
         <p class="text-xs opacity-60">
-            When enabled, search results will be checked against Audiobookshelf and marked as
-            downloaded if found to avoid duplicate requests. Will likely make search and recommendations slower as they
-            are checked against ABS.
+            {{ t("When enabled, search results will be checked against Audiobookshelf and marked as downloaded if found to avoid duplicate requests. Will likely make search and recommendations slower as they are checked against ABS.") }}
         </p>
         <p class="text-xs opacity-60 pt-1">
-            <span class="font-bold">Note:</span> This feature either checks if the ASIN has been added to the metadata of a book in ABS, or else it performs a
-            best-effort matching of the book title and author. It may therefore miss some books that are already downloaded.
+            <span class="font-bold">{{ t("Note:") }}</span> {{ t("This feature either checks if the ASIN has been added to the metadata of a book in ABS, or else it performs a best-effort matching of the book title and author. It may therefore miss some books that are already downloaded.") }}
         </p>
     </div>
 </div>

@@ -17,6 +17,7 @@ from starlette.background import BackgroundTask
 
 from app.internal.audible.types import audible_regions
 from app.internal.env_settings import Settings
+from app.util.i18n import get_locale, translate, use_locale, user_locale
 
 templates = Jinja2Blocks(
     env=Environment(
@@ -49,6 +50,8 @@ templates.env.globals["json_regexp"] = (  # pyright: ignore[reportArgumentType]
 )
 templates.env.globals["base_url"] = Settings().app.base_url.rstrip("/")  # pyright: ignore[reportArgumentType]
 templates.env.globals["audible_regions"] = audible_regions  # pyright: ignore[reportArgumentType]
+templates.env.globals["t"] = translate  # pyright: ignore[reportArgumentType]
+templates.env.globals["get_locale"] = get_locale  # pyright: ignore[reportArgumentType]
 
 with open("CHANGELOG.md", "r") as file:
     changelog_content = file.read()
@@ -68,10 +71,15 @@ def catalog_response(
     headers: Mapping[str, str] | None = None,
     media_type: str | None = None,
     background: BackgroundTask | None = None,
+    locale: str | None = None,
     **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
 ):
+    # Render with the UI locale derived from the passed user (or an explicit
+    # locale), so HTMX fragments get the same translation as full pages.
+    with use_locale(locale or user_locale(kwargs.get("user"))):
+        rendered = catalog.render(name, **kwargs)  # pyright: ignore[reportAny]
     return HTMLResponse(
-        catalog.render(name, **kwargs),  # pyright: ignore[reportAny]
+        rendered,
         status_code=status_code,
         headers=headers,
         media_type=media_type,
@@ -87,10 +95,13 @@ def catalog_response_toast(
     headers: dict[str, str] | None = None,
     media_type: str | None = None,
     background: BackgroundTask | None = None,
+    locale: str | None = None,
     **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
 ):
     if headers is None:
         headers = {}
+    active_locale = locale or user_locale(kwargs.get("user")) or get_locale()
+    message = translate(message, locale=active_locale)
     headers["HX-Trigger"] = json.dumps(
         {"toast": {"type": toast_type, "message": message}}
     )
@@ -101,5 +112,6 @@ def catalog_response_toast(
         headers=headers,
         media_type=media_type,
         background=background,
+        locale=active_locale,
         **kwargs,
     )

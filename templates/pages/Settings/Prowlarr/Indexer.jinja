@@ -12,15 +12,14 @@
       hx-swap="outerHTML">
 
     <label for="indexers">
-        Indexers
+        {{ t("Indexers") }}
     </label>
     <p class="text-xs opacity-60">
-        Select the indexers to use with Prowlarr. If none are selected, all
-        indexers will be used.
+        {{ t("Select the indexers to use with Prowlarr. If none are selected, all indexers will be used.") }}
         {% if not indexers.ok %}
             <span class="text-error font-semibold">
                 <br />
-                No indexers found. {{ indexers.error or "" }}
+                {{ t("No indexers found.") }} {{ indexers.error or "" }}
             </span>
         {% endif %}
     </p>
@@ -46,7 +45,7 @@
             x-init="$el.value = ''"
             {% if not indexers.ok %}disabled{% endif %}>
         <option disabled selected value>
-            -- select an indexer --
+            {{ t("-- select an indexer --") }}
         </option>
         <template x-for="indexerId in Object.keys(indexers)">
             <template x-if="!selectedIndexers.includes(indexerId)">
@@ -59,6 +58,6 @@
             x-data="{ initial: selectedIndexers }"
             x-bind:disabled="JSON.stringify(initial) === JSON.stringify(selectedIndexers)"
             class="btn">
-        Save indexers
+        {{ t("Save indexers") }}
     </button>
 </form>

@@ -9,23 +9,23 @@
       hx-target="this">
     <div>
         <h2 class="text-lg font-semibold">
-            Language
+            {{ t("Language") }}
         </h2>
         <p class="mt-0.5 text-sm opacity-60">
-            Only show search results, categories and recommendations in this language.
+            {{ t("Only show search results, categories and recommendations in this language.") }}
         </p>
     </div>
     <label class="flex flex-col gap-1.5" for="language">
         <span class="text-sm font-semibold">
-            Preferred language
+            {{ t("Preferred language") }}
         </span>
         <select id="language" name="language" class="select w-full max-w-sm">
             <option value="" {% if not language %}selected{% endif %}>
-                Any language
+                {{ t("Any language") }}
             </option>
             {% for value, label in languages.items() %}
                 <option value="{{ value }}" {% if language == value %}selected{% endif %}>
-                    {{ label }}
+                    {{ t(label) }}
                 </option>
             {% endfor %}
         </select>
@@ -33,6 +33,6 @@
     <button name="submit"
             class="btn btn-primary w-fit rounded-full px-5"
             type="submit">
-        Save language
+        {{ t("Save language") }}
     </button>
 </form>
