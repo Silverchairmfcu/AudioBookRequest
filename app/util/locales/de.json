@@ -456,5 +456,12 @@
   "More info": "Mehr Infos",
   "Release": "Veröffentlichung",
   "Series": "Reihe",
-  "Volume {number}": "Band {number}"
+  "Volume {number}": "Band {number}",
+  "All keys in the body must be strings": "Alle Schlüssel im Body müssen Zeichenketten sein",
+  "Body must be a JSON object": "Der Body muss ein JSON-Objekt sein",
+  "Chaptarr is not configured": "Chaptarr ist nicht konfiguriert",
+  "Invalid API key": "Ungültiger API-Schlüssel",
+  "Invalid JSON body": "Ungültiger JSON-Body",
+  "Invalid UUID": "Ungültige UUID",
+  "Missing API key": "API-Schlüssel fehlt"
 }
