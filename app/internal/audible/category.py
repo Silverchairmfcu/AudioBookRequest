@@ -1,13 +1,156 @@
 import asyncio
+import json
 from collections.abc import Awaitable
+from typing import cast
 
 from aiohttp import ClientSession
+from pydantic import BaseModel
 from sqlmodel import Session, select
 
-from app.internal.audible.search import search_audible_books
+from app.internal.audible.search import AudibleSortBy, search_audible_books
 from app.internal.audible.types import audible_region_type
+from app.internal.env_settings import Settings
 from app.internal.models import Audiobook, AudiobookRequest, AudiobookWithRequests
 from app.util.log import logger
+
+
+class HomeCategory(BaseModel):
+    key: str
+    title: str
+    terms: list[str]
+    query: str
+    sort_by: AudibleSortBy = "Relevance"
+
+
+_DEFAULT_CATEGORIES: list[HomeCategory] = [
+    HomeCategory(
+        key="trending",
+        title="Trending This Week",
+        terms=["bestseller", "fiction", "thriller", "fantasy"],
+        query="bestseller",
+        sort_by="BestSellers",
+    ),
+    HomeCategory(
+        key="fiction",
+        title="Fiction & Literature",
+        terms=["fiction", "literature", "novel"],
+        query="fiction",
+    ),
+    HomeCategory(
+        key="scifi_fantasy",
+        title="Sci-Fi & Fantasy",
+        terms=["science fiction", "fantasy"],
+        query="science fiction fantasy",
+    ),
+    HomeCategory(
+        key="mystery_thriller",
+        title="Mystery & Thriller",
+        terms=["mystery", "thriller", "crime"],
+        query="mystery thriller",
+    ),
+    HomeCategory(
+        key="romance",
+        title="Romance",
+        terms=["romance", "love story"],
+        query="romance",
+    ),
+    HomeCategory(
+        key="biography",
+        title="Biography & History",
+        terms=["biography", "memoir", "history"],
+        query="biography",
+    ),
+    HomeCategory(
+        key="business",
+        title="Business & Self-Help",
+        terms=["business", "leadership", "self help"],
+        query="business",
+    ),
+    HomeCategory(
+        key="science",
+        title="Science & Technology",
+        terms=["science", "technology", "psychology"],
+        query="science",
+    ),
+    HomeCategory(
+        key="kids",
+        title="Kids & Young Adult",
+        terms=["children", "young adult", "kids"],
+        query="children",
+    ),
+    HomeCategory(
+        key="recent_releases",
+        title="New Releases",
+        terms=["new release", "2026", "2025"],
+        query="new release",
+        sort_by="ReleaseDate",
+    ),
+]
+
+_DEFAULT_KEYS = [
+    "trending",
+    "fiction",
+    "scifi_fantasy",
+    "mystery_thriller",
+    "biography",
+    "business",
+    "science",
+    "recent_releases",
+]
+
+
+def _custom_categories() -> list[HomeCategory]:
+    raw = Settings().app.home_custom_categories.strip()
+    if not raw:
+        return []
+    try:
+        parsed = cast(object, json.loads(raw))
+        if not isinstance(parsed, list):
+            raise TypeError("expected a JSON list")
+        custom: list[HomeCategory] = []
+        for entry in cast(list[object], parsed):
+            if not isinstance(entry, dict):
+                continue
+            custom.append(HomeCategory.model_validate(cast(dict[str, object], entry)))
+        return custom
+    except Exception as e:
+        logger.error("Invalid home_custom_categories setting", error=str(e))
+        return []
+
+
+def get_home_categories() -> list[HomeCategory]:
+    """Return the categories shown on the home page, in display order.
+
+    ``ABR_APP__HOME_CATEGORIES`` selects and orders built-in or custom keys.
+    ``ABR_APP__HOME_CUSTOM_CATEGORIES`` adds definitions as a JSON list with
+    key, title, terms, query and optional sort_by (Relevance, BestSellers,
+    ReleaseDate).
+    """
+    builtin = {category.key: category for category in _DEFAULT_CATEGORIES}
+    custom = {category.key: category for category in _custom_categories()}
+    all_categories = builtin | custom
+    selected = [
+        key.strip() for key in Settings().app.home_categories.split(",") if key.strip()
+    ]
+    if not selected:
+        selected = list(_DEFAULT_KEYS) + [
+            key for key in custom if key not in _DEFAULT_KEYS
+        ]
+    categories: list[HomeCategory] = []
+    for key in selected:
+        category = all_categories.get(key)
+        if category is None:
+            logger.warning("Unknown home category", key=key)
+            continue
+        categories.append(category)
+    return categories
+
+
+def get_home_category_sections() -> list[dict[str, str]]:
+    return [
+        {"key": category.key, "title": category.title, "query": category.query}
+        for category in get_home_categories()
+    ]
 
 
 async def list_combined_audible_books(
@@ -18,6 +161,7 @@ async def list_combined_audible_books(
     audible_region: audible_region_type | None = None,
     exclude_requested_username: str | None = None,
     language: str | None = None,
+    sort_by: AudibleSortBy = "Relevance",
 ) -> list[AudiobookWithRequests]:
     all_books: list[Audiobook] = []
     if not search_terms:
@@ -46,6 +190,7 @@ async def list_combined_audible_books(
                 page=0,
                 audible_region=audible_region,
                 language=language,
+                sort_by=sort_by,
             )
 
             # Add unique books only
@@ -93,38 +238,25 @@ async def list_category_audible_books(
     excluded_requested_username: str | None = None,
     language: str | None = None,
 ) -> dict[str, list[AudiobookWithRequests]]:
-    categories = {
-        "trending": ["trending", "viral", "popular now", "hot"],
-        "business": [
-            "business",
-            "entrepreneurship",
-            "leadership",
-            "productivity",
-            "success",
-        ],
-        "fiction": ["fiction", "novel", "literature", "story", "fantasy", "mystery"],
-        "biography": ["biography", "memoir", "autobiography", "life story", "history"],
-        "science": ["science", "technology", "physics", "psychology", "innovation"],
-        "recent_releases": ["2024", "new release", "latest", "just released"],
-    }
-
+    categories = get_home_categories()
     recommendations: dict[str, list[AudiobookWithRequests]] = {}
 
-    async def _fetch_category(category_name: str):
+    async def _fetch_category(category: HomeCategory):
         books = await list_combined_audible_books(
             session,
             client_session,
-            categories[category_name],
+            category.terms,
             audible_region=audible_region,
             exclude_requested_username=excluded_requested_username,
             language=language,
+            sort_by=category.sort_by,
         )
 
-        recommendations[category_name] = books
+        recommendations[category.key] = books
 
-    coros: list[Awaitable[None]] = []
-    for category_name in categories:
-        coros.append(_fetch_category(category_name))
+    coros: list[Awaitable[None]] = [
+        _fetch_category(category) for category in categories
+    ]
     await asyncio.gather(*coros)
 
     for v in recommendations.values():

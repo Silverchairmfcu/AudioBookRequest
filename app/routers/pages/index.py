@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, Security
 from pydantic import BaseModel
 from sqlmodel import Session
 
+from app.internal.audible.category import get_home_category_sections
 from app.internal.audible.types import audible_region_type, get_region_from_settings
 from app.internal.auth.authentication import ABRAuth, DetailedUser
 from app.internal.models import AudiobookWithRequests
@@ -136,6 +137,7 @@ async def get_category_recommendations(
     return catalog_response(
         "Index.Categories",
         categories=result,
+        sections=get_home_category_sections(),
         region=region,
         auto_start_download=quality_config.get_auto_download(session),
         user=user,

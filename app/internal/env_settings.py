@@ -33,6 +33,12 @@ class ApplicationSettings(BaseModel):
     default_region: str = "us"
     """Default region used in the search"""
 
+    home_categories: str = ""
+    """Comma-separated home category keys to show and their order. Empty uses the defaults."""
+
+    home_custom_categories: str = ""
+    """JSON list of custom home categories with key, title, terms, query and optional sort_by."""
+
     force_login_type: str = ""
     """Forces the login type used. If set, the login type cannot be changed in the UI."""
 

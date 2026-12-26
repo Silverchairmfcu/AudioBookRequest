@@ -4,47 +4,17 @@
     user: DetailedUser,
     categories: dict[str, list[Audiobook]] = {},
     lazy_load = False,
+    sections: list[dict[str, str]] = [],
 #}
 
-{% set sections = [
-    {
-        "key": "trending",
-        "title": "Trending This Week",
-        "query": "trending"
-    },
-    {
-        "key": "business",
-        "title": "Business & Self-Help",
-        "query": "business"
-    },
-    {
-        "key": "fiction",
-        "title": "Fiction & Literature",
-        "query": "fiction"
-    },
-    {
-        "key": "biography",
-        "title": "Biography & History",
-        "query": "biography"
-    },
-    {
-        "key": "science",
-        "title": "Science & Technology",
-        "query": "science"
-    },
-    {
-        "key": "recent_releases",
-        "title": "New Releases",
-        "query": "new release"
-    }
-] %}
+{% set active_sections = sections if sections else home_category_sections() %}
 
 {% if lazy_load %}
     <div class="flex flex-col gap-8"
          hx-get="{{ base_url }}/hx-categories"
          hx-trigger="load"
          hx-swap="outerHTML">
-        {% for section in sections %}
+        {% for section in active_sections %}
             <section aria-hidden="true">
                 <div class="section-head">
                     <div class="skeleton h-5 w-44 rounded-md">
@@ -69,7 +39,7 @@
 {% else %}
     <div class="flex flex-col gap-8">
         {% if categories %}
-            {% for section in sections %}
+            {% for section in active_sections %}
                 {% if categories[section.key] %}
                     <section class="w-full">
                         <div class="section-head">
@@ -108,7 +78,7 @@
                 {% endif %}
             {% endfor %}
         {% else %}
-            {% for section in sections %}
+            {% for section in active_sections %}
                 <section aria-hidden="true">
                     <div class="section-head">
                         <div class="skeleton h-5 w-44 rounded-md">

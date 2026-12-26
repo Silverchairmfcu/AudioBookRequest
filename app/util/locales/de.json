@@ -524,5 +524,9 @@
   "Allowed languages": "Erlaubte Sprachen",
   "Only start automatic downloads for books in these Audible languages. Leave empty to allow all languages. Separate multiple languages with commas, for example en, de.": "Nur automatische Downloads für Bücher in diesen Audible-Sprachen starten. Leer lassen, um alle Sprachen zu erlauben. Mehrere Sprachen mit Kommas trennen, zum Beispiel en, de.",
   "Save languages": "Sprachen speichern",
-  "Languages updated": "Sprachen aktualisiert"
+  "Languages updated": "Sprachen aktualisiert",
+  "Sci-Fi & Fantasy": "Science-Fiction & Fantasy",
+  "Mystery & Thriller": "Krimi & Thriller",
+  "Romance": "Liebesromane",
+  "Kids & Young Adult": "Kinder & Jugendliche"
 }

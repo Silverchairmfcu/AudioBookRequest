@@ -17,6 +17,7 @@ from jinjax.jinjax import JinjaX
 from markupsafe import Markup
 from starlette.background import BackgroundTask
 
+from app.internal.audible.category import get_home_category_sections
 from app.internal.audible.types import audible_regions
 from app.internal.env_settings import Settings
 from app.util.i18n import get_locale, translate, use_locale, user_locale
@@ -64,6 +65,7 @@ templates.env.globals["json_regexp"] = (  # pyright: ignore[reportArgumentType]
 )
 templates.env.globals["base_url"] = Settings().app.base_url.rstrip("/")  # pyright: ignore[reportArgumentType]
 templates.env.globals["audible_regions"] = audible_regions  # pyright: ignore[reportArgumentType]
+templates.env.globals["home_category_sections"] = get_home_category_sections  # pyright: ignore[reportArgumentType]
 templates.env.globals["t"] = translate  # pyright: ignore[reportArgumentType]
 templates.env.globals["get_locale"] = get_locale  # pyright: ignore[reportArgumentType]
 

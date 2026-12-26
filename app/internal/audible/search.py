@@ -1,6 +1,6 @@
 import time
 from datetime import datetime
-from typing import cast
+from typing import Literal, cast
 
 from aiohttp import ClientSession
 from pydantic import BaseModel
@@ -30,12 +30,16 @@ def clear_old_book_caches(session: Session):
     logger.debug("Cleared old book caches", rowcount=result.rowcount)
 
 
+AudibleSortBy = Literal["Relevance", "BestSellers", "ReleaseDate"]
+
+
 class CacheQuery(BaseModel, frozen=True):
     query: str
     num_results: int
     page: int
     audible_region: audible_region_type
     language: str | None = None
+    sort_by: AudibleSortBy = "Relevance"
 
 
 class CacheResult[T](BaseModel, frozen=True):
@@ -137,6 +141,7 @@ async def search_audible_books(
     page: int = 0,
     audible_region: audible_region_type | None = None,
     language: str | None = None,
+    sort_by: AudibleSortBy = "Relevance",
 ) -> list[Audiobook]:
     """
     https://audible.readthedocs.io/en/latest/misc/external_api.html#get--1.0-catalog-products
@@ -153,6 +158,7 @@ async def search_audible_books(
         page=page,
         audible_region=audible_region,
         language=language,
+        sort_by=sort_by,
     )
     cache_result = search_cache.get(cache_key)
 
@@ -164,7 +170,7 @@ async def search_audible_books(
     )
     params = {
         "num_results": num_results,
-        "products_sort_by": "Relevance",
+        "products_sort_by": sort_by,
         "keywords": query,
         "page": page,
         "response_groups": ["media"],
