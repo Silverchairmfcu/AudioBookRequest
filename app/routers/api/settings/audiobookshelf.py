@@ -26,6 +26,7 @@ class ABSResponse(BaseModel):
     abs_base_url: str
     abs_api_token: str
     abs_library_id: str
+    abs_library_ids: list[str] = []
     abs_check_downloaded: bool
     abs_libraries: list[ABSLibrary]
 
@@ -39,7 +40,8 @@ async def read_abs(
     _ = admin_user
     base_url = abs_config.get_base_url(session) or ""
     api_token = abs_config.get_api_token(session) or ""
-    library_id = abs_config.get_library_id(session) or ""
+    library_ids = abs_config.get_library_ids(session)
+    library_id = library_ids[0] if library_ids else ""
     check_downloaded = abs_config.get_check_downloaded(session)
     libraries = []
     if base_url and api_token:
@@ -49,6 +51,7 @@ async def read_abs(
         abs_base_url=base_url,
         abs_api_token=api_token,
         abs_library_id=library_id,
+        abs_library_ids=library_ids,
         abs_check_downloaded=check_downloaded,
         abs_libraries=libraries,
     )
@@ -111,6 +114,26 @@ async def update_abs_library(
     _ = admin_user
     body = await model_from_request(request, UpdateABSLibrary)
     abs_config.set_library_id(session, body.library_id)
+    return Response(status_code=204)
+
+
+class UpdateABSLibraries(BaseModel):
+    library_ids: list[str] = []
+
+
+@router.put(
+    "/libraries",
+    status_code=204,
+    openapi_extra=form_or_json_openapi(UpdateABSLibraries),
+)
+async def update_abs_libraries(
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+    admin_user: Annotated[DetailedUser, Security(AnyAuth(GroupEnum.admin))],
+):
+    _ = admin_user
+    body = await model_from_request(request, UpdateABSLibraries)
+    abs_config.set_library_ids(session, body.library_ids)
     return Response(status_code=204)
 
 

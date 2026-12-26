@@ -35,6 +35,7 @@ async def read_abs(
         abs_base_url=response.abs_base_url,
         abs_api_token=response.abs_api_token,
         abs_library_id=response.abs_library_id,
+        abs_library_ids=response.abs_library_ids,
         abs_check_downloaded=response.abs_check_downloaded,
         abs_libraries=response.abs_libraries,
     )
@@ -70,6 +71,17 @@ def update_abs_library(
 ):
     _ = admin_user
     abs_config.set_library_id(session, library_id)
+    return Response(status_code=204, headers={"HX-Refresh": "true"})
+
+
+@router.put("/hx-libraries")
+def update_abs_libraries(
+    session: Annotated[Session, Depends(get_session)],
+    admin_user: Annotated[DetailedUser, Security(ABRAuth(GroupEnum.admin))],
+    library_ids: Annotated[list[str] | None, Form()] = None,
+):
+    _ = admin_user
+    abs_config.set_library_ids(session, library_ids or [])
     return Response(status_code=204, headers={"HX-Refresh": "true"})
 
 

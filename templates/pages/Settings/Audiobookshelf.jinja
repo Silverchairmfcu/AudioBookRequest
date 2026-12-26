@@ -4,6 +4,7 @@
     abs_api_token: str,
     abs_library_id: str,
     abs_check_downloaded: bool,
+    abs_library_ids: list[str] = [],
     abs_libraries: list[ABSLibrary],
 #}
 
@@ -18,7 +19,7 @@
                 {{ t("Connection") }}
             </h2>
             <p class="settings-card-desc">
-                {{ t("Base URL, API token and the library ABR should compare against.") }}
+                {{ t("Base URL, API token and the libraries ABR should compare against. Select one or more libraries.") }}
             </p>
         </div>
         <div class="settings-field">
@@ -69,29 +70,37 @@
             </form>
         </div>
         <div class="settings-field">
-            <label for="abs-library" class="text-sm font-semibold">
-                {{ t("Library") }}
-            </label>
-            <form class="join w-full"
-                  hx-put="{{ base_url }}/settings/audiobookshelf/hx-library"
+            <span class="text-sm font-semibold">
+                {{ t("Libraries") }}
+            </span>
+            <form class="flex flex-col gap-3"
+                  hx-put="{{ base_url }}/settings/audiobookshelf/hx-libraries"
                   hx-disabled-elt="#abs-library-button">
-                <select id="abs-library" name="library_id" class="select join-item w-full">
-                    {% if not abs_libraries or not abs_libraries|length %}
-                        <option disabled selected>
-                            {{ t("Enter URL and API token first") }}
-                        </option>
-                    {% endif %}
+                {% if not abs_libraries or not abs_libraries|length %}
+                    <span class="text-sm opacity-65">
+                        {{ t("Enter URL and API token first") }}
+                    </span>
+                {% endif %}
+                <div class="flex flex-col gap-2">
                     {% for lib in abs_libraries %}
-                        <option value="{{ lib.id }}"
-                                {% if abs_library_id==lib.id %}selected{% endif %}>
-                            {{ lib.name }}
-                            ({{ lib.mediaType }})
-                        </option>
+                        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-base-300 px-3 py-2">
+                            <span class="flex flex-col">
+                                <span class="text-sm font-semibold">{{ lib.name }}</span>
+                                <span class="text-xs opacity-60">{{ lib.mediaType }}</span>
+                            </span>
+                            <input type="checkbox"
+                                   name="library_ids"
+                                   value="{{ lib.id }}"
+                                   class="checkbox checkbox-primary checkbox-sm"
+                                   {% if lib.id in abs_library_ids or (not abs_library_ids and lib.id == abs_library_id) %}checked{% endif %} />
+                        </label>
                     {% endfor %}
-                </select>
-                <button id="abs-library-button" class="join-item btn">
-                    {{ t("Save") }}
-                </button>
+                </div>
+                <div class="flex justify-end">
+                    <button id="abs-library-button" class="btn">
+                        {{ t("Save") }}
+                    </button>
+                </div>
             </form>
         </div>
     </div>

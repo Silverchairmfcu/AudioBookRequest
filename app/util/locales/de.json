@@ -528,5 +528,7 @@
   "Sci-Fi & Fantasy": "Science-Fiction & Fantasy",
   "Mystery & Thriller": "Krimi & Thriller",
   "Romance": "Liebesromane",
-  "Kids & Young Adult": "Kinder & Jugendliche"
+  "Kids & Young Adult": "Kinder & Jugendliche",
+  "Libraries": "Bibliotheken",
+  "Base URL, API token and the libraries ABR should compare against. Select one or more libraries.": "Basis-URL, API-Token und die Bibliotheken, mit denen ABR vergleichen soll. Eine oder mehrere Bibliotheken auswählen."
 }

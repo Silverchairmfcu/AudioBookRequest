@@ -1,4 +1,5 @@
-from typing import Literal
+import json
+from typing import Literal, cast
 
 from sqlmodel import Session
 
@@ -13,6 +14,7 @@ ABSConfigKey = Literal[
     "abs_base_url",
     "abs_api_token",
     "abs_library_id",
+    "abs_library_ids",
     "abs_check_downloaded",
 ]
 
@@ -22,7 +24,7 @@ class ABSConfig(StringConfigCache[ABSConfigKey]):
         return (
             self.get_base_url(session) is not None
             and self.get_api_token(session) is not None
-            and self.get_library_id(session) is not None
+            and len(self.get_library_ids(session)) > 0
             and self.get_check_downloaded(session)
         )
 
@@ -31,7 +33,7 @@ class ABSConfig(StringConfigCache[ABSConfigKey]):
             raise AudiobookshelfMisconfigured("Audiobookshelf base url not set")
         if not self.get_api_token(session):
             raise AudiobookshelfMisconfigured("Audiobookshelf API token not set")
-        if not self.get_library_id(session):
+        if not self.get_library_ids(session):
             raise AudiobookshelfMisconfigured("Audiobookshelf library not selected")
         if not self.get_check_downloaded(session):
             raise AudiobookshelfMisconfigured(
@@ -53,10 +55,35 @@ class ABSConfig(StringConfigCache[ABSConfigKey]):
     def set_api_token(self, session: Session, token: str):
         self.set(session, "abs_api_token", token)
 
+    def get_library_ids(self, session: Session) -> list[str]:
+        raw = self.get(session, "abs_library_ids")
+        if raw:
+            try:
+                parsed = cast(object, json.loads(raw))
+                if isinstance(parsed, list):
+                    ids = [
+                        str(item)
+                        for item in cast(list[object], parsed)
+                        if isinstance(item, str) and item
+                    ]
+                    if ids:
+                        return list(dict.fromkeys(ids))
+            except ValueError:
+                pass
+        legacy = self.get(session, "abs_library_id")
+        return [legacy] if legacy else []
+
+    def set_library_ids(self, session: Session, library_ids: list[str]):
+        ids = list(dict.fromkeys(lib for lib in library_ids if lib))
+        self.set(session, "abs_library_ids", json.dumps(ids))
+        self.set(session, "abs_library_id", ids[0] if ids else "")
+
     def get_library_id(self, session: Session) -> str | None:
-        return self.get(session, "abs_library_id")
+        ids = self.get_library_ids(session)
+        return ids[0] if ids else None
 
     def set_library_id(self, session: Session, library_id: str):
+        self.set(session, "abs_library_ids", "")
         self.set(session, "abs_library_id", library_id)
 
     def get_check_downloaded(self, session: Session) -> bool:

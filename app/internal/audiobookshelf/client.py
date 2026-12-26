@@ -59,18 +59,31 @@ async def abs_get_libraries(
 
 async def abs_trigger_scan(session: Session, client_session: ClientSession) -> bool:
     base_url = abs_config.get_base_url(session)
-    lib_id = abs_config.get_library_id(session)
-    if not base_url or not lib_id:
+    library_ids = abs_config.get_library_ids(session)
+    if not base_url or not library_ids:
         return False
-    url = posixpath.join(base_url, f"api/libraries/{lib_id}/scan")
-    logger.debug("ABS: triggering library scan", library_id=lib_id, url=url)
-    async with client_session.post(url, headers=_headers(session), json={}) as resp:
-        if not resp.ok:
+    success = True
+    for lib_id in library_ids:
+        url = posixpath.join(base_url, f"api/libraries/{lib_id}/scan")
+        logger.debug("ABS: triggering library scan", library_id=lib_id, url=url)
+        try:
+            async with client_session.post(
+                url, headers=_headers(session), json={}
+            ) as resp:
+                if not resp.ok:
+                    logger.warning(
+                        "ABS: failed to trigger scan",
+                        status=resp.status,
+                        reason=resp.reason,
+                        library_id=lib_id,
+                    )
+                    success = False
+        except Exception as e:
             logger.warning(
-                "ABS: failed to trigger scan", status=resp.status, reason=resp.reason
+                "ABS: exception triggering scan", error=str(e), library_id=lib_id
             )
-            return False
-        return True
+            success = False
+    return success
 
 
 async def background_abs_trigger_scan():
@@ -107,41 +120,49 @@ async def abs_list_library_items(
     Fetch a page of items from the configured ABS library and map them to Audiobook objects to render on the homepage
     """
     base_url = abs_config.get_base_url(session)
-    lib_id = abs_config.get_library_id(session)
-    if not base_url or not lib_id:
+    library_ids = abs_config.get_library_ids(session)
+    if not base_url or not library_ids:
         return []
 
-    url = posixpath.join(base_url, f"api/libraries/{lib_id}/items")
-    params = {
-        "limit": str(limit),
-        "page": "0",
-        "minified": "1",
-        "sort": "addedAt",
-        "desc": "1",
-    }
+    results: list[ABSBookItemMinified] = []
+    for lib_id in library_ids:
+        url = posixpath.join(base_url, f"api/libraries/{lib_id}/items")
+        params = {
+            "limit": str(limit),
+            "page": "0",
+            "minified": "1",
+            "sort": "addedAt",
+            "desc": "1",
+        }
+        try:
+            async with client_session.get(
+                url, headers=_headers(session), params=params
+            ) as resp:
+                if not resp.ok:
+                    logger.debug(
+                        "ABS: failed to list library items",
+                        status=resp.status,
+                        reason=resp.reason,
+                        library_id=lib_id,
+                    )
+                    continue
+                payload = _ListResponse.validate_python(await resp.json())
+                if payload.mediaType == "podcast":
+                    logger.warning(
+                        "ABS: podcasts not supported in library listing", lib_id=lib_id
+                    )
+                    continue
+                results.extend(payload.results[: max(0, limit - len(results))])
+        except Exception as e:
+            logger.debug(
+                "ABS: exception listing library items",
+                error=str(e),
+                library_id=lib_id,
+            )
+            continue
+        if len(results) >= limit:
+            break
 
-    try:
-        async with client_session.get(
-            url, headers=_headers(session), params=params
-        ) as resp:
-            if not resp.ok:
-                logger.debug(
-                    "ABS: failed to list library items",
-                    status=resp.status,
-                    reason=resp.reason,
-                )
-                return []
-            payload = _ListResponse.validate_python(await resp.json())
-            if payload.mediaType == "podcast":
-                logger.warning(
-                    "ABS: podcasts not supported in library listing", lib_id=lib_id
-                )
-                return []
-    except Exception as e:
-        logger.debug("ABS: exception listing library items", error=str(e))
-        return []
-
-    results = payload.results
     books: list[Audiobook] = []
     for item in results:
         try:
@@ -207,29 +228,39 @@ async def _abs_search(
     session: Session, client_session: ClientSession, query: str
 ) -> list[ABSBookItem]:
     base_url = abs_config.get_base_url(session)
-    lib_id = abs_config.get_library_id(session)
-    if not base_url or not lib_id:
+    library_ids = abs_config.get_library_ids(session)
+    if not base_url or not library_ids:
         return []
-    url = posixpath.join(base_url, f"api/libraries/{lib_id}/search")
-    try:
-        async with client_session.get(
-            url, headers=_headers(session), params={"q": query}
-        ) as resp:
-            if not resp.ok:
-                logger.debug(
-                    "ABS: search failed", status=resp.status, reason=resp.reason
-                )
-                return []
-            data = _BookSearchResult.model_validate(await resp.json())
-            if data.book is None:
-                logger.warning(
-                    "ABS: search returned no book results", query=query, lib_id=lib_id
-                )
-                return []
-            return [it.libraryItem for it in data.book]
-    except Exception as e:
-        logger.debug("ABS: exception during search", error=str(e))
-        return []
+    items: list[ABSBookItem] = []
+    for lib_id in library_ids:
+        url = posixpath.join(base_url, f"api/libraries/{lib_id}/search")
+        try:
+            async with client_session.get(
+                url, headers=_headers(session), params={"q": query}
+            ) as resp:
+                if not resp.ok:
+                    logger.debug(
+                        "ABS: search failed",
+                        status=resp.status,
+                        reason=resp.reason,
+                        library_id=lib_id,
+                    )
+                    continue
+                data = _BookSearchResult.model_validate(await resp.json())
+                if data.book is None:
+                    logger.debug(
+                        "ABS: search returned no book results",
+                        query=query,
+                        lib_id=lib_id,
+                    )
+                    continue
+                items.extend(it.libraryItem for it in data.book)
+        except Exception as e:
+            logger.debug(
+                "ABS: exception during search", error=str(e), library_id=lib_id
+            )
+            continue
+    return items
 
 
 def normalize(s: str) -> str:
