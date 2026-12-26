@@ -145,7 +145,7 @@ class BookDetail(BaseSQLModel, table=True):
     """Cached Audible detail data (summary, series, categories) for the book sheet."""
 
     asin: str = Field(primary_key=True)
-    summary: str | None = None
+    summary: str | None = Field(default=None, sa_column=Column(Text))
     series: list[dict[str, str]] = Field(default_factory=list, sa_column=Column(JSON))
     categories: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     fetched_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
