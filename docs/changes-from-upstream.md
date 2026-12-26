@@ -88,3 +88,11 @@ Neu/erweitert:
 - Audible-Kategorienamen werden in der Sprache der Audible-Region übernommen (z. B. „Coming of Age“), nicht nachübersetzt.
 - Die Upstream-Release-Pipeline (`release-please`) ist im Fork durch die Tag-basierte Multi-Arch-Pipeline ersetzt.
 - Gearbeitet wird auf `apple-ui-refresh`; `main` wird beim Releasen nachgezogen.
+
+## Fork-Funktionen (Dezember 2026)
+
+- **Wishlist:** Nutzerfilter (Admin), Sortierung über die Spaltenköpfe (Titel, Autor, Sprecher, Release, Länge, Anfragedatum, Anzahl) und neue Spalte mit dem frühesten Anfragedatum; Sortierung/Filter bleiben bei HTMX-Aktionen erhalten.
+- **Startseite:** Kategorien erweitert (Sci-Fi/Fantasy, Krimi/Thriller, Romance, Kinder) und Trending/Neuerscheinungen über `products_sort_by` (`BestSellers`/`ReleaseDate`) statt reiner Keyword-Suche. Auswahl und Reihenfolge über `ABR_APP__HOME_CATEGORIES`, eigene Kategorien über `ABR_APP__HOME_CUSTOM_CATEGORIES`.
+- **Sprachfilter Auto-Download:** Audible-Sprache wird am Buch gespeichert; unter Einstellungen > Download lässt sich eine Liste erlaubter Sprachen setzen. Leer lassen erlaubt alle Sprachen.
+- **Prowlarr Download-Client:** Optionaler Download-Client für Grabs (`downloadClientId` im Prowlarr-Grab), damit getrennte Prowlarr-Clients für Hörbuch/Hörspiel ihre eigenen Kategorien und Ordner nutzen.
+- **Audiobookshelf:** Mehrere Bibliotheken auswählbar; Suche, Existenzprüfung, Scan und Bibliotheksauflistung laufen über alle ausgewählten IDs, alte Einzel-Library-Konfiguration bleibt kompatibel.

@@ -21,6 +21,8 @@ Alle Einstellungen werden über Umgebungsvariablen mit Präfix `ABR_` und doppel
 | `ABR_APP__FORCE_LOGIN_TYPE` | leer | Erzwingt `basic`, `forms`, `oidc` oder `none`; Einstellung in der UI ist dann gesperrt. |
 | `ABR_APP__INIT_ROOT_USERNAME` | leer | Benutzername des Root-Admins beim ersten Start. |
 | `ABR_APP__INIT_ROOT_PASSWORD` | leer | Passwort des Root-Admins beim ersten Start. |
+| `ABR_APP__HOME_CATEGORIES` | leer | Kommagetrennte Keys der Startseiten-Kategorien in Anzeigereihenfolge; leer nutzt die Standardliste. Verfügbar: `trending`, `fiction`, `scifi_fantasy`, `mystery_thriller`, `romance`, `biography`, `business`, `science`, `kids`, `recent_releases`. |
+| `ABR_APP__HOME_CUSTOM_CATEGORIES` | leer | JSON-Liste eigener Kategorien: `[{"key":"horror","title":"Horror","terms":["horror"],"query":"horror","sort_by":"BestSellers"}]`. |
 
 ### Datenbank (`ABR_DB__*`)
 

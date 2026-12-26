@@ -27,6 +27,10 @@ Dieser Fork baut auf [markbeep/AudioBookRequest](https://github.com/markbeep/Aud
 | **Buch-Sheet** | Klick auf ein Cover öffnet ein Detail-Sheet (mobil Bottom-Sheet, Desktop Dialog) mit Cover, Metadaten, Request-Button, Audible-Link, Suchchips, Klappentext, Reihe/Band, Kategorien und ähnlichen Hörbüchern. |
 | **Übersetzung** | Vollständige deutsche UI über `user.language` oder `Accept-Language`; englische Quellstrings als Schlüssel, JSON-Katalog `app/util/locales/de.json`, JinjaX-Global `t()`, übersetzte Toasts, Fehler und HTMX-Fragmente. |
 | **Admin-Einstellungen** | Klare Gruppen (Konto & Zugänge, Bibliothek, System), Seitenköpfe mit Beschreibung, Backend-Auswahl als Auswahlkarten, getrennte Karten für Verbindung/Kategorien/Indexer, Security-Karten, komprimierte Benutzerverwaltung. |
+| **Wishlist** | Filter nach anfragendem Nutzer (Admin), Sortierung nach Titel, Autor, Sprecher, Erscheinungsdatum, Länge, Anfragedatum und Anzahl, sowie Spalte mit dem frühesten Anfragedatum. |
+| **Startseite** | Mehr Kategorien (u. a. Sci-Fi/Fantasy, Krimi/Thriller, Romance, Kinder) sowie echte Bestseller- und Release-Sortierung für Trending und Neuerscheinungen; Auswahl und eigene Kategorien per Env. |
+| **Downloads** | Erlaubte Sprachen für automatische Downloads und Auswahl eines Prowlarr-Download-Clients pro Grab (für eigene Kategorien/Ordner in Prowlarr). |
+| **Audiobookshelf** | Mehrere Bibliotheken gleichzeitig auswählen; Abgleich, Suche, Import und Scan laufen über alle ausgewählten Bibliotheken. |
 | **Sessions** | `SameSite=Lax` für Session-Cookies, damit Links von Dashboards oder anderen Apps nicht mehr auf dem Login-Formular landen, obwohl die Session gültig ist. |
 | **Caching** | Stylesheet-URL hängt am Inhalts-Hash (`asset_version`); offene Tabs laden nach einem Deploy automatisch neu, statt neues HTML mit altem CSS zu mischen. |
 | **Docker** | GitHub-Actions-Pipeline baut Multi-Arch-Images (`linux/amd64`, `linux/arm64`) und schiebt sie nach GHCR. |
@@ -130,6 +134,8 @@ Die wichtigsten Umgebungsvariablen (vollständige Liste in [docs/configuration.m
 | `ABR_APP__FORWARDED_ALLOW_IPS` | `127.0.0.1` | Vertrauenswürdige Reverse-Proxy-IPs für Forwarded-Header. |
 | `ABR_APP__INIT_ROOT_USERNAME` / `ABR_APP__INIT_ROOT_PASSWORD` | leer | Legt beim ersten Start den Root-Admin an. |
 | `ABR_APP__FORCE_LOGIN_TYPE` | leer | Erzwingt `forms`, `basic`, `oidc` oder `none`. |
+| `ABR_APP__HOME_CATEGORIES` | Standardliste | Kommagetrennte Kategorien-Keys der Startseite (z. B. `trending,scifi_fantasy,kids`). |
+| `ABR_APP__HOME_CUSTOM_CATEGORIES` | leer | JSON-Liste eigener Startseiten-Kategorien mit `key`, `title`, `terms`, `query`, optional `sort_by` (`Relevance`, `BestSellers`, `ReleaseDate`). |
 | `ABR_DB__USE_POSTGRES` | `false` | Postgres statt SQLite verwenden. |
 | `ABR_DB__SQLITE_PATH` | `db.sqlite` | SQLite-Datei relativ zu `CONFIG_DIR` oder absolut. |
 | `ABR_DB__POSTGRES_HOST` / `PORT` / `DB` / `USER` / `PASSWORD` | siehe Doku | Postgres-Verbindung. |
