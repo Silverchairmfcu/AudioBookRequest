@@ -23,7 +23,7 @@ Dieser Fork baut auf [markbeep/AudioBookRequest](https://github.com/markbeep/Aud
 
 | Bereich | Änderung |
 | --- | --- |
-| **Oberfläche** | Apple-inspiriertes Design: transluzenter Header, mobile Bottom-Tabbar mit Safe-Area, Hero-Panel, horizontale Rails, Hell-/Dunkel-Umschalter, ruhige Typografie und reduzierte Bewegung respektiert `prefers-reduced-motion`. |
+| **Oberfläche** | Apple-inspiriertes Design: transluzenter Header, mobile Bottom-Tabbar mit Safe-Area, Hero-Panel, horizontale Rails, Hell/Dunkel/System-Umschalter (Standard: System, Safari-Leisten folgen mit), ruhige Typografie und reduzierte Bewegung respektiert `prefers-reduced-motion`. |
 | **Buch-Sheet** | Klick auf ein Cover öffnet ein Detail-Sheet (mobil Bottom-Sheet, Desktop Dialog) mit Cover, Metadaten, Request-Button, Audible-Link, Suchchips, Klappentext, Reihe/Band, Kategorien und ähnlichen Hörbüchern. |
 | **Übersetzung** | Vollständige deutsche UI über `user.language` oder `Accept-Language`; englische Quellstrings als Schlüssel, JSON-Katalog `app/util/locales/de.json`, JinjaX-Global `t()`, übersetzte Toasts, Fehler und HTMX-Fragmente. |
 | **Admin-Einstellungen** | Klare Gruppen (Konto & Zugänge, Bibliothek, System), Seitenköpfe mit Beschreibung, Backend-Auswahl als Auswahlkarten, getrennte Karten für Verbindung/Kategorien/Indexer, Security-Karten, komprimierte Benutzerverwaltung. |

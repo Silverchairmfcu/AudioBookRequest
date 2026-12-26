@@ -303,19 +303,19 @@
     opacity 200ms ease;
 }
 
-.theme-dark {
+.theme-light,
+.theme-dark,
+.theme-auto {
   opacity: 0;
   transform: rotate(-45deg) scale(0.7);
 }
 
-.dark .theme-dark {
+html[data-theme-mode="light"] .theme-light,
+html[data-theme-mode="dark"] .theme-dark,
+html[data-theme-mode="system"] .theme-auto,
+html:not([data-theme-mode]) .theme-auto {
   opacity: 1;
   transform: none;
-}
-
-.dark .theme-light {
-  opacity: 0;
-  transform: rotate(45deg) scale(0.7);
 }
 
 .tabbar {

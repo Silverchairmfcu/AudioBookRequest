@@ -515,5 +515,8 @@
   "Sign-in method": "Anmeldeart",
   "Existing users": "Bestehende Benutzer",
   "Changes are saved automatically.": "Änderungen werden automatisch gespeichert.",
-  "Saves the sign-in settings for this instance.": "Speichert die Anmeldeeinstellungen für diese Instanz."
+  "Saves the sign-in settings for this instance.": "Speichert die Anmeldeeinstellungen für diese Instanz.",
+  "Theme: System (follows device)": "Design: System (folgt dem Gerät)",
+  "Theme: Light": "Design: Hell",
+  "Theme: Dark": "Design: Dunkel"
 }

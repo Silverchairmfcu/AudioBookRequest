@@ -19,43 +19,103 @@
               content="audiobooks, requests, wishlist, search, settings" />
         <meta name="viewport"
               content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color"
-              content="#f5f5f7"
-              media="(prefers-color-scheme: light)" />
-        <meta name="theme-color"
-              content="#000000"
-              media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#f5f5f7" id="theme-color-meta" />
+        <meta name="color-scheme" content="light dark" />
 
         <script>
-            // Resolve the theme before first paint to avoid a flash of the wrong palette.
-            const setTheme = theme => {
-                if (!theme) {
-                    theme = localStorage.getItem("theme");
-                    if (!theme) {
-                        theme = window.matchMedia("(prefers-color-scheme: dark)")
-                            .matches ?
-                            "dark" :
-                            "light";
-                    }
+            // Theme modes: "system" (follow the OS), "light" or "dark".
+            // Resolved values are applied before first paint to avoid a flash.
+            const THEME_STORAGE_KEY = "theme";
+            const THEME_COLORS = {
+                light: "#f5f5f7",
+                dark: "#000000"
+            };
+            const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+            const storedThemeMode = () => {
+                const value = localStorage.getItem(THEME_STORAGE_KEY);
+                return value === "light" || value === "dark" || value === "system" ?
+                    value :
+                    "system";
+            };
+            const resolveThemeMode = mode => {
+                if (mode === "dark") return "dark";
+                if (mode === "light") return "light";
+                return darkScheme.matches ? "dark" : "light";
+            };
+            const syncThemeButtons = mode => {
+                for (const button of document.querySelectorAll(
+                        "[data-theme-toggle]",
+                    )) {
+                    const label = button.dataset[
+                        "label" + mode.charAt(0).toUpperCase() + mode.slice(1)
+                    ];
+                    if (!label) continue;
+                    button.title = label;
+                    button.setAttribute("aria-label", label);
                 }
-                const isDark = theme === "dark";
+            };
+            const applyThemeMode = mode => {
+                const resolved = resolveThemeMode(mode);
+                const isDark = resolved === "dark";
                 const root = document.documentElement;
-                root.setAttribute("data-theme", isDark ? "dark" : "light");
+                const changed = root.dataset.themeResolved &&
+                    root.dataset.themeResolved !== resolved;
+                root.setAttribute("data-theme", resolved);
                 root.classList.toggle("dark", isDark);
-                root.style.colorScheme = isDark ? "dark" : "light";
-                if (theme !== "system") {
-                    localStorage.setItem("theme", isDark ? "dark" : "light");
+                root.dataset.themeMode = mode;
+                root.dataset.themeResolved = resolved;
+                root.style.colorScheme = resolved;
+                const color = THEME_COLORS[resolved];
+                root.style.backgroundColor = color;
+                const meta = document.getElementById("theme-color-meta") ||
+                    document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute("content", color);
+
+                // Safari keeps stale backdrop-filter layers when only the
+                // palette changes; force one repaint of the translucent chrome.
+                if (changed && document.body) {
+                    const chrome = document.querySelectorAll(
+                        ".app-header, .tabbar",
+                    );
+                    for (const el of chrome) {
+                        el.style.webkitBackdropFilter = "none";
+                        el.style.backdropFilter = "none";
+                    }
+                    requestAnimationFrame(() => {
+                        for (const el of chrome) {
+                            el.style.webkitBackdropFilter = "";
+                            el.style.backdropFilter = "";
+                        }
+                    });
                 }
+                syncThemeButtons(mode);
+            };
+            const setTheme = mode => {
+                const next = mode === "light" || mode === "dark" || mode === "system" ?
+                    mode :
+                    storedThemeMode();
+                localStorage.setItem(THEME_STORAGE_KEY, next);
+                applyThemeMode(next);
             };
             const toggleTheme = () => {
-                const isDark = document.documentElement.classList.contains("dark");
-                setTheme(isDark ? "light" : "dark");
+                const current = storedThemeMode();
+                setTheme(
+                    current === "system" ?
+                    "light" :
+                    current === "light" ?
+                    "dark" :
+                    "system",
+                );
             };
-            if (!localStorage.getItem("theme")) {
-                setTheme("system");
-            } else {
-                setTheme();
-            }
+            darkScheme.addEventListener("change", () => {
+                if (storedThemeMode() === "system") {
+                    applyThemeMode("system");
+                }
+            });
+            applyThemeMode(storedThemeMode());
+            document.addEventListener("DOMContentLoaded", () => {
+                applyThemeMode(storedThemeMode());
+            });
         </script>
 
         <link rel="stylesheet"
@@ -133,14 +193,21 @@
                         </a>
                         <button type="button"
                                 class="icon-btn light-dark-toggle"
+                                data-theme-toggle
+                                data-label-system="{{ t("Theme: System (follows device)") }}"
+                                data-label-light="{{ t("Theme: Light") }}"
+                                data-label-dark="{{ t("Theme: Dark") }}"
                                 onclick="toggleTheme()"
-                                title="{{ t("Toggle theme") }}"
-                                aria-label="{{ t("Toggle color theme") }}">
+                                title="{{ t("Theme: System (follows device)") }}"
+                                aria-label="{{ t("Theme: System (follows device)") }}">
                             <span class="theme-light">
                                 <icons.Sun />
                             </span>
                             <span class="theme-dark">
                                 <icons.Moon />
+                            </span>
+                            <span class="theme-auto">
+                                <icons.ThemeAuto />
                             </span>
                         </button>
                         {% if user.can_logout() %}

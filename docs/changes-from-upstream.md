@@ -13,6 +13,7 @@ Basis: [markbeep/AudioBookRequest](https://github.com/markbeep/AudioBookRequest)
 | Cache/Mobil-Fixes | `9af1ac9` | `asset_version` (CSS-Hash), Reload-Guard, gestapelte Sektionsköpfe, Rail-Bleed, mehr Tabbar-Abstand. |
 | Buch-Sheet | `5c78fb9` | Detail-Modal mit Metadaten, Audible-Details, Ähnlichen, Chips, Sheet-Request, Migration `c7d8e9f0a1b2`. |
 | Admin-Einstellungen | `2a403ce` | Neue Gruppen/Navigation, Seitenköpfe, Kartenstruktur, Backend-Auswahlkarten, Security-Karten, Benutzerformular. |
+| Theme-Modi | Theme-Commit | System/Hell/Dunkel-Zyklus mit Auto-Icon, Live-OS-Wechsel, dynamische `theme-color`-Meta für Safari-Leisten, Repaint der Glas-Chrome. |
 | Doku & CI | siehe `docs/`, `.github/workflows/build.yaml` | README, Doku, Multi-Arch-GHCR-Pipeline. |
 
 ## Oberfläche
@@ -37,6 +38,13 @@ Basis: [markbeep/AudioBookRequest](https://github.com/markbeep/AudioBookRequest)
 - `app/util/templates.py`: JinjaX-Global `t`, Locale beim Rendern in `catalog_response`, Toast-Übersetzung in `catalog_response_toast`; `app/main.py` übersetzt `ToastException`-Meldungen zentral.
 - Alle Seitenrouten, Settings-Formulare, Toasts, Validierungs- und API-Fehlermeldungen wurden auf `translate()`/`t()` umgestellt; das JinjaX-Global `asset_version`/`t`/`get_locale` steht in der Globals-Liste des Checks im `justfile`.
 - Absichtlich englisch: Audible-Inhalte (Titel, Beschreibungen, Genre-Namen), Upstream-CHANGELOG, Produktnamen.
+
+## Theme und Safari-Leisten
+
+- Der Header-Button zyklisiert `system` (Standard) → `light` → `dark`; das Icon zeigt Sonne, Mond oder Auto-Symbol, Tooltip/`aria-label` nennen den Modus (übersetzt).
+- `matchMedia('(prefers-color-scheme: dark)')`-Listener aktualisiert im `system`-Modus sofort, wenn das Betriebssystem umschaltet.
+- Die früheren zwei `theme-color`-Meta-Tags mit `media`-Abfragen (die nur dem System folgten) sind durch ein dynamisch aktualisiertes Meta ersetzt; zusätzlich werden `color-scheme`, `html`-Hintergrund und `data-theme` gesetzt, damit Safari-Adressleiste und Toolbar der App-Palette folgen.
+- Beim Wechsel werden die `backdrop-filter`-Layer von `.app-header` und `.tabbar` für einen Frame zurückgesetzt, damit Safari die transluzenten Flächen nicht mit veralteter Farbe stehen lässt.
 
 ## Session-Cookies
 
