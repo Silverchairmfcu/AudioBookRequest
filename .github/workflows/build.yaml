@@ -60,7 +60,7 @@ jobs:
           uv run djlint templates --extension=jinja --check
 
       - name: Validate JinjaX templates
-        run: uv run app/util/test_jinjax.py templates/ -g content base_url json_regexp audible_regions version changelog getattr t get_locale asset_version -f toJSstring
+        run: uv run app/util/test_jinjax.py templates/ -g content base_url json_regexp audible_regions version changelog getattr t get_locale asset_version home_category_sections -f toJSstring
 
       - name: Run tests
         run: uv run pytest tests -q
