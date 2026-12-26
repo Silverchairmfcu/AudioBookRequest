@@ -91,6 +91,44 @@ async def _get_torrent_info_hash(
     return None
 
 
+class ProwlarrDownloadClient(BaseModel):
+    id: int
+    name: str
+    implementation: str | None = None
+    protocol: str | None = None
+    enable: bool = True
+
+
+async def get_download_clients(
+    session: Session, client_session: ClientSession
+) -> list[ProwlarrDownloadClient]:
+    if not prowlarr_config.is_valid(session):
+        return []
+    base_url = prowlarr_config.get_base_url(session)
+    api_key = prowlarr_config.get_api_key(session)
+    if not base_url or not api_key:
+        return []
+    url = posixpath.join(base_url, "api/v1/downloadclient")
+    try:
+        async with client_session.get(
+            url,
+            headers={"X-Api-Key": api_key, "User-Agent": USER_AGENT},
+        ) as response:
+            if not response.ok:
+                logger.debug(
+                    "Prowlarr: failed to fetch download clients",
+                    status=response.status,
+                    reason=response.reason,
+                )
+                return []
+            return TypeAdapter(list[ProwlarrDownloadClient]).validate_python(
+                await response.json()
+            )
+    except Exception as e:
+        logger.debug("Prowlarr: exception fetching download clients", error=str(e))
+        return []
+
+
 async def start_download(
     *,
     session: Session,
@@ -116,9 +154,14 @@ async def start_download(
     except ValueError:
         pass
 
+    download_client_id = prowlarr_config.get_download_client_id(session)
+    payload: dict[str, object] = {"guid": guid, "indexerId": indexer_id}
+    if download_client_id:
+        payload["downloadClientId"] = download_client_id
+
     async with client_session.post(
         url,
-        json={"guid": guid, "indexerId": indexer_id},
+        json=payload,
         headers=headers,
     ) as response:
         if not response.ok:

@@ -10,7 +10,11 @@ from app.internal.chaptarr.config import chaptarr_config
 from app.internal.download_backend import DownloadBackend, get_download_backend
 from app.internal.models import GroupEnum
 from app.internal.prowlarr.indexer_categories import indexer_categories
-from app.internal.prowlarr.prowlarr import IndexerResponse, get_indexers
+from app.internal.prowlarr.prowlarr import (
+    IndexerResponse,
+    get_download_clients,
+    get_indexers,
+)
 from app.internal.prowlarr.util import flush_prowlarr_cache, prowlarr_config
 from app.routers.api.settings.prowlarr import (
     UpdateApiKey,
@@ -53,8 +57,10 @@ async def read_prowlarr(
     chaptarr_base_url = chaptarr_config.get_base_url(session) or ""
     chaptarr_api_key = chaptarr_config.get_api_key(session) or ""
 
+    download_clients = []
     if download_backend == "prowlarr":
         indexers = await get_indexers(session, client_session)
+        download_clients = await get_download_clients(session, client_session)
         connected = False
     else:
         indexers = IndexerResponse(state="failedFetch")
@@ -70,6 +76,8 @@ async def read_prowlarr(
         selected_categories=selected,
         indexers=indexers,
         selected_indexers=selected_indexers,
+        download_clients=download_clients,
+        selected_download_client_id=prowlarr_config.get_download_client_id(session),
         prowlarr_misconfigured=bool(prowlarr_misconfigured),
         chaptarr_base_url=chaptarr_base_url,
         chaptarr_api_key=chaptarr_api_key,
@@ -133,6 +141,18 @@ def update_indexer_categories(
         indexer_categories=indexer_categories,
         selected_categories=selected,
     )
+
+
+@router.put("/hx-download-client")
+def update_prowlarr_download_client(
+    session: Annotated[Session, Depends(get_session)],
+    admin_user: Annotated[DetailedUser, Security(ABRAuth(GroupEnum.admin))],
+    download_client_id: Annotated[str, Form()] = "",
+):
+    _ = admin_user
+    value = int(download_client_id) if download_client_id.strip().isdigit() else None
+    prowlarr_config.set_download_client_id(session, value)
+    return Response(status_code=204, headers={"HX-Refresh": "true"})
 
 
 @router.put("/hx-indexers")

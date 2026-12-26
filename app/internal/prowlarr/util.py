@@ -18,6 +18,7 @@ ProwlarrConfigKey = Literal[
     "prowlarr_source_ttl",
     "prowlarr_categories",
     "prowlarr_indexers",
+    "prowlarr_download_client_id",
 ]
 
 
@@ -72,6 +73,13 @@ class ProwlarrConfig(StringConfigCache[ProwlarrConfigKey]):
 
     def set_indexers(self, session: Session, indexers: list[int]):
         self.set(session, "prowlarr_indexers", json.dumps(indexers))
+
+    def get_download_client_id(self, session: Session) -> int | None:
+        client_id = self.get_int(session, "prowlarr_download_client_id", 0)
+        return client_id if client_id > 0 else None
+
+    def set_download_client_id(self, session: Session, client_id: int | None):
+        self.set_int(session, "prowlarr_download_client_id", client_id or 0)
 
 
 prowlarr_config = ProwlarrConfig()

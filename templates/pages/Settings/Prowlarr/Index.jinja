@@ -5,8 +5,10 @@
     prowlarr_api_key: str,
     indexer_categories: dict[int, str],
     selected_categories: set[int],
-    indexers: IndexersResponse,
+    indexers: IndexerResponse,
     selected_indexers: set[int],
+    download_clients: list[ProwlarrDownloadClient] = [],
+    selected_download_client_id: int | None = None,
     prowlarr_misconfigured: bool,
     chaptarr_base_url: str,
     chaptarr_api_key: str,
@@ -143,6 +145,35 @@
                         {% endif %}
                     </button>
                 </form>
+            </div>
+            <div class="settings-field">
+                <label for="prowlarr-download-client" class="text-sm font-semibold">
+                    {{ t("Download client") }}
+                </label>
+                <form class="join w-full"
+                      hx-put="{{ base_url }}/settings/prowlarr/hx-download-client"
+                      hx-disabled-elt="#download-client-button">
+                    <select id="prowlarr-download-client"
+                            name="download_client_id"
+                            class="select join-item w-full">
+                        <option value="">
+                            {{ t("Default (indexer setting)") }}
+                        </option>
+                        {% for client in download_clients %}
+                            <option value="{{ client.id }}"
+                                    {% if selected_download_client_id == client.id %}selected{% endif %}>
+                                {{ client.name }}
+                                {% if client.implementation %}({{ client.implementation }}){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button id="download-client-button" class="join-item btn">
+                        {{ t("Save") }}
+                    </button>
+                </form>
+                <p class="settings-card-desc">
+                    {{ t("Prowlarr download client used for grabs. Configure separate clients in Prowlarr when you need different categories or folders per audiobook type.") }}
+                </p>
             </div>
         </div>
 

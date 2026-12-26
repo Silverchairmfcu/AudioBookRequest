@@ -530,5 +530,8 @@
   "Romance": "Liebesromane",
   "Kids & Young Adult": "Kinder & Jugendliche",
   "Libraries": "Bibliotheken",
-  "Base URL, API token and the libraries ABR should compare against. Select one or more libraries.": "Basis-URL, API-Token und die Bibliotheken, mit denen ABR vergleichen soll. Eine oder mehrere Bibliotheken auswählen."
+  "Base URL, API token and the libraries ABR should compare against. Select one or more libraries.": "Basis-URL, API-Token und die Bibliotheken, mit denen ABR vergleichen soll. Eine oder mehrere Bibliotheken auswählen.",
+  "Download client": "Download-Client",
+  "Default (indexer setting)": "Standard (Indexer-Einstellung)",
+  "Prowlarr download client used for grabs. Configure separate clients in Prowlarr when you need different categories or folders per audiobook type.": "Prowlarr-Download-Client für Downloads. In Prowlarr separate Clients anlegen, wenn pro Hörbuchtyp andere Kategorien oder Ordner gebraucht werden."
 }
