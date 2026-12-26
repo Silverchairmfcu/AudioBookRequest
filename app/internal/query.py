@@ -13,6 +13,8 @@ from app.internal.audiobookshelf.config import abs_config
 from app.internal.chaptarr.client import ChaptarrError, start_chaptarr_download
 from app.internal.chaptarr.config import chaptarr_config
 from app.internal.download_backend import get_download_backend
+from app.internal.jellyfin.client import jellyfin_trigger_scan
+from app.internal.jellyfin.config import jellyfin_config
 from app.internal.models import Audiobook, ManualBookRequest, ProwlarrSource
 from app.internal.prowlarr.prowlarr import (
     DownloadFailed,
@@ -113,6 +115,11 @@ async def query_sources(
                     await abs_trigger_scan(session, client_session)
             except Exception:
                 logger.error("Failed to trigger ABS scan after starting download")
+            try:
+                if jellyfin_config.is_valid(session):
+                    await jellyfin_trigger_scan(session, client_session)
+            except Exception:
+                logger.error("Failed to trigger Jellyfin scan after starting download")
             return QueryResult(sources=None, book=book, state="ok")
 
         if get_download_backend(session) == "chaptarr":
@@ -161,6 +168,11 @@ async def query_sources(
                     await abs_trigger_scan(session, client_session)
             except Exception:
                 logger.error("Failed to trigger ABS scan after starting download")
+            try:
+                if jellyfin_config.is_valid(session):
+                    await jellyfin_trigger_scan(session, client_session)
+            except Exception:
+                logger.error("Failed to trigger Jellyfin scan after starting download")
 
         return QueryResult(
             sources=ranked,

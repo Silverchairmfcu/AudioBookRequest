@@ -105,3 +105,10 @@ Migrationen: letzte Fork-Migrationen sind `b8f3a1c9d2e4` (`user.language`) und `
 ## Tests
 
 `tests/` nutzt FastAPI `TestClient` mit in-memory-naher SQLite-DB, Seed-Daten (`tests/constants.py`) und Mock-Services (`tests/mock_services.py`) für externe Aufrufe. Abgedeckt sind Seitenrouten, API, Suche/Requests, Empfehlungen, Buch-Sheet (Detail-Cache, Empty-State, Similar, Chips, Sheet-Request), i18n (Übersetzung, Locale-Auflösung, deutsche Seiten, HTMX-Antworten), Sprachfilter, Statik, Chaptarr und Smoke-Tests.
+
+## Jellyfin-Integration
+
+- Konfiguration in `app/internal/jellyfin/config.py` (`jellyfin_base_url`, `jellyfin_api_key`, `jellyfin_library_ids`, `jellyfin_check_downloaded`), client in `app/internal/jellyfin/client.py`.
+- Authentifizierung per `X-Emby-Token`. Bibliotheken kommen aus `GET /Library/VirtualFolders`, Benutzer/Admin-ID aus `GET /Users`, Items aus `GET /Users/{id}/Items` (pro ausgewählter Bibliothek mit `ParentId`, `includeItemTypes=AudioBook,Book`, `searchTerm`, Feldern `ProviderIds,Artists,AlbumArtists,People`).
+- Existenzprüfung: zuerst Suche nach ASIN und Vergleich der Provider-IDs, dann Suche nach Titel und normalisierter Titel-/Autorenvergleich. Treffer setzen `fulfilled=True` wie beim Audiobookshelf-Abgleich.
+- Scan nach Download/Erfüllung: `POST /Library/Refresh` im Hintergrund, analog zu Audiobookshelf.

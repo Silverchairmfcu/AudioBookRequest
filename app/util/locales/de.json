@@ -533,5 +533,12 @@
   "Base URL, API token and the libraries ABR should compare against. Select one or more libraries.": "Basis-URL, API-Token und die Bibliotheken, mit denen ABR vergleichen soll. Eine oder mehrere Bibliotheken auswählen.",
   "Download client": "Download-Client",
   "Default (indexer setting)": "Standard (Indexer-Einstellung)",
-  "Prowlarr download client used for grabs. Configure separate clients in Prowlarr when you need different categories or folders per audiobook type.": "Prowlarr-Download-Client für Downloads. In Prowlarr separate Clients anlegen, wenn pro Hörbuchtyp andere Kategorien oder Ordner gebraucht werden."
+  "Prowlarr download client used for grabs. Configure separate clients in Prowlarr when you need different categories or folders per audiobook type.": "Prowlarr-Download-Client für Downloads. In Prowlarr separate Clients anlegen, wenn pro Hörbuchtyp andere Kategorien oder Ordner gebraucht werden.",
+  "Jellyfin": "Jellyfin",
+  "Connect Jellyfin to detect audiobooks that are already in your library.": "Jellyfin verbinden, um bereits vorhandene Hörbücher in deiner Bibliothek zu erkennen.",
+  "Base URL, API key and the libraries ABR should compare against. Select one or more libraries.": "Basis-URL, API-Schlüssel und die Bibliotheken, mit denen ABR vergleichen soll. Eine oder mehrere Bibliotheken auswählen.",
+  "API key": "API-Schlüssel",
+  "Use Jellyfin to mark existing books as downloaded": "Vorhandene Bücher über Jellyfin als geladen markieren",
+  "When enabled, search results will be checked against Jellyfin and marked as downloaded if found to avoid duplicate requests. Will make search and recommendations slower while the check runs.": "Wenn aktiviert, werden Suchergebnisse gegen Jellyfin geprüft und bei Treffern als geladen markiert, um doppelte Wünsche zu vermeiden. Dadurch werden Suche und Empfehlungen langsamer, solange die Prüfung läuft.",
+  "Matching checks the ASIN in the provider ids first and falls back to normalized title and author matching across the selected libraries.": "Der Abgleich prüft zuerst die ASIN in den Provider-IDs und fällt dann auf normalisierten Titel- und Autorenvergleich über die ausgewählten Bibliotheken zurück."
 }

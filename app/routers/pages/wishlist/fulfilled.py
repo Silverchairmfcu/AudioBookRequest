@@ -8,6 +8,8 @@ from app.internal.audiobookshelf.config import abs_config
 from app.internal.auth.authentication import ABRAuth, DetailedUser
 from app.internal.db_queries import SortOrder, WishlistSort, get_wishlist_counts
 from app.internal.download_backend import get_download_backend
+from app.internal.jellyfin.client import background_jellyfin_trigger_scan
+from app.internal.jellyfin.config import jellyfin_config
 from app.internal.models import GroupEnum
 from app.routers.api.requests import mark_fulfilled as api_mark_fulfilled
 from app.util.db import get_session
@@ -62,6 +64,8 @@ async def update_fulfilled(
 
     if abs_config.is_valid(session):
         background_task.add_task(background_abs_trigger_scan)
+    if jellyfin_config.is_valid(session):
+        background_task.add_task(background_jellyfin_trigger_scan)
 
     return catalog_response(
         "Wishlist.Wishlist",

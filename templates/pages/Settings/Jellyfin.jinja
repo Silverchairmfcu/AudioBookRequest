@@ -1,0 +1,134 @@
+{#def
+    user: DetailedUser,
+    jellyfin_base_url: str,
+    jellyfin_api_key: str,
+    jellyfin_check_downloaded: bool,
+    jellyfin_library_ids: list[str] = [],
+    jellyfin_libraries: list[dict] = [],
+#}
+
+<SettingsLayout user={{ user }} page="jellyfin" title="Settings - Jellyfin">
+
+<div class="flex flex-col gap-5">
+    <SettingsHeader title="Jellyfin" description="Connect Jellyfin to detect audiobooks that are already in your library." />
+
+    <div class="settings-card flex flex-col gap-4">
+        <div>
+            <h2 class="settings-card-title">
+                {{ t("Connection") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("Base URL, API key and the libraries ABR should compare against. Select one or more libraries.") }}
+            </p>
+        </div>
+        <div class="settings-field">
+            <label for="jellyfin-api-key" class="text-sm font-semibold">
+                {{ t("API key") }}
+            </label>
+            <form class="join w-full"
+                  hx-put="{{ base_url }}/settings/jellyfin/hx-api-key"
+                  hx-disabled-elt="#jellyfin-api-key-button">
+                <input id="jellyfin-api-key"
+                       name="api_token"
+                       type="password"
+                       {% if jellyfin_api_key %}placeholder="●●●●●●●●●●●●●●●●●"{% endif %}
+                       class="input join-item w-full"
+                       minlength="1"
+                       required />
+                <button id="jellyfin-api-key-button" class="join-item btn">
+                    {% if jellyfin_api_key %}
+                        {{ t("Update") }}
+                    {% else %}
+                        {{ t("Add") }}
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+        <div class="settings-field">
+            <label for="jellyfin-base-url" class="text-sm font-semibold">
+                {{ t("Base URL") }}
+            </label>
+            <form class="join w-full"
+                  hx-put="{{ base_url }}/settings/jellyfin/hx-base-url"
+                  hx-disabled-elt="#jellyfin-base-url-button">
+                <input id="jellyfin-base-url"
+                       name="base_url"
+                       type="url"
+                       value="{{ jellyfin_base_url }}"
+                       placeholder="http://jellyfin:8096"
+                       class="input join-item w-full"
+                       minlength="1"
+                       required />
+                <button id="jellyfin-base-url-button" class="join-item btn">
+                    {% if jellyfin_base_url %}
+                        {{ t("Update") }}
+                    {% else %}
+                        {{ t("Add") }}
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+        <div class="settings-field">
+            <span class="text-sm font-semibold">
+                {{ t("Libraries") }}
+            </span>
+            <form class="flex flex-col gap-3"
+                  hx-put="{{ base_url }}/settings/jellyfin/hx-libraries"
+                  hx-disabled-elt="#jellyfin-library-button">
+                {% if not jellyfin_libraries or not jellyfin_libraries|length %}
+                    <span class="text-sm opacity-65">
+                        {{ t("Enter URL and API key first") }}
+                    </span>
+                {% endif %}
+                <div class="flex flex-col gap-2">
+                    {% for lib in jellyfin_libraries %}
+                        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-base-300 px-3 py-2">
+                            <span class="flex flex-col">
+                                <span class="text-sm font-semibold">{{ lib.Name }}</span>
+                                <span class="text-xs opacity-60">{{ lib.CollectionType or "mixed" }}</span>
+                            </span>
+                            <input type="checkbox"
+                                   name="library_ids"
+                                   value="{{ lib.ItemId }}"
+                                   class="checkbox checkbox-primary checkbox-sm"
+                                   {% if lib.ItemId in jellyfin_library_ids %}checked{% endif %} />
+                        </label>
+                    {% endfor %}
+                </div>
+                <div class="flex justify-end">
+                    <button id="jellyfin-library-button" class="btn">
+                        {{ t("Save") }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="settings-card flex flex-col gap-4">
+        <div>
+            <h2 class="settings-card-title">
+                {{ t("Library sync") }}
+            </h2>
+            <p class="settings-card-desc">
+                {{ t("How ABR recognises existing audiobooks and avoids duplicate requests.") }}
+            </p>
+        </div>
+        <label class="label cursor-pointer justify-between gap-4 p-0">
+            <span class="label-text text-sm font-semibold">{{ t("Use Jellyfin to mark existing books as downloaded") }}</span>
+            <input hx-put="{{ base_url }}/settings/jellyfin/hx-check-downloaded"
+                   type="checkbox"
+                   name="check_downloaded"
+                   class="toggle"
+                   {% if jellyfin_check_downloaded %}checked{% endif %}
+                   hx-trigger="change" />
+        </label>
+        <p class="settings-card-desc">
+            {{ t("When enabled, search results will be checked against Jellyfin and marked as downloaded if found to avoid duplicate requests. Will make search and recommendations slower while the check runs.") }}
+        </p>
+        <p class="settings-card-desc">
+            <span class="font-bold">{{ t("Note:") }}</span> {{ t("Matching checks the ASIN in the provider ids first and falls back to normalized title and author matching across the selected libraries.") }}
+        </p>
+    </div>
+</div>
+
+</SettingsLayout>

@@ -44,6 +44,7 @@ from app.internal.chaptarr.config import chaptarr_config
 from app.internal.download_backend import download_backend_config, set_download_backend
 from app.internal.indexers.configuration import indexer_configuration_cache
 from app.internal.indexers.mam import MamIndexer
+from app.internal.jellyfin.config import jellyfin_config
 from app.internal.models import (
     Audiobook,
     AudiobookRequest,
@@ -143,6 +144,7 @@ def mock_server() -> Iterator[mock_services.MockServer]:
     mock_services.install_chaptarr(server)
     mock_services.install_notifications(server)
     mock_services.install_audiobookshelf(server)
+    mock_services.install_jellyfin(server)
     mock_services.install_oidc(server)
     server.start()
     yield server
@@ -228,6 +230,18 @@ def abs_service(
         abs_config.set_api_token(session, "mock-token")
         abs_config.set_library_id(session, "lib-1")
         abs_config.set_check_downloaded(session, True)
+    yield mock_server
+
+
+@pytest.fixture
+def jellyfin_service(
+    mock_server: mock_services.MockServer,
+) -> Iterator[mock_services.MockServer]:
+    with Session(engine) as session:
+        jellyfin_config.set_base_url(session, f"{mock_server.base_url}/jellyfin")
+        jellyfin_config.set_api_key(session, "mock-jellyfin-key")
+        jellyfin_config.set_library_ids(session, ["jf-lib-1"])
+        jellyfin_config.set_check_downloaded(session, True)
     yield mock_server
 
 

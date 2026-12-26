@@ -24,8 +24,7 @@ def test_translate_known_and_fallback() -> None:
         assert get_locale() == "de"
         assert translate("Discover") == "Entdecken"
         assert (
-            translate("Welcome, {username}!", username="felix")
-            == "Willkommen, felix!"
+            translate("Welcome, {username}!", username="felix") == "Willkommen, felix!"
         )
         assert translate("unknown key") == "unknown key"
     assert get_locale() == "en"
@@ -108,9 +107,7 @@ def test_wishlist_and_settings_pages_translated(admin_client: TestClient) -> Non
 
 
 def _toast_message(headers: Mapping[str, str]) -> str:
-    payload = cast(
-        "dict[str, dict[str, str]]", json.loads(headers["HX-Trigger"])
-    )
+    payload = cast("dict[str, dict[str, str]]", json.loads(headers["HX-Trigger"]))
     return payload["toast"]["message"]
 
 

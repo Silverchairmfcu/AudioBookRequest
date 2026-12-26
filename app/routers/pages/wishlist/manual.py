@@ -9,6 +9,8 @@ from app.internal.audiobookshelf.config import abs_config
 from app.internal.auth.authentication import ABRAuth, DetailedUser
 from app.internal.db_queries import get_all_manual_requests, get_wishlist_counts
 from app.internal.download_backend import get_download_backend
+from app.internal.jellyfin.client import background_jellyfin_trigger_scan
+from app.internal.jellyfin.config import jellyfin_config
 from app.internal.models import GroupEnum
 from app.routers.api.requests import (
     AdminNote,
@@ -52,6 +54,8 @@ async def fulfilled_manual(
 
     if abs_config.is_valid(session):
         background_task.add_task(background_abs_trigger_scan)
+    if jellyfin_config.is_valid(session):
+        background_task.add_task(background_jellyfin_trigger_scan)
 
     return catalog_response(
         "Wishlist.ManualWishlist",

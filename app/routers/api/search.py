@@ -16,6 +16,7 @@ from app.internal.audible.types import (
 )
 from app.internal.audiobookshelf.client import abs_mark_downloaded_flags
 from app.internal.auth.authentication import AnyAuth, DetailedUser
+from app.internal.jellyfin.client import jellyfin_mark_downloaded_flags
 from app.internal.models import AudiobookWithRequests
 from app.util.connection import get_connection
 from app.util.db import get_session
@@ -58,8 +59,9 @@ async def search_books(
     # refreshes the "requests" without overwriting fulfilled/admin_note
     merged = upsert_books(session, results)
 
-    # Check ABS for existing books and mark as fulfilled if found
+    # Check ABS and Jellyfin for existing books and mark as fulfilled if found
     await abs_mark_downloaded_flags(session, client_session, merged)
+    await jellyfin_mark_downloaded_flags(session, client_session, merged)
 
     return [
         AudiobookWithRequests(

@@ -6,6 +6,7 @@ from . import (
     chaptarr,
     download,
     indexers,
+    jellyfin,
     logs,
     notification,
     prowlarr,
@@ -20,6 +21,7 @@ router.include_router(audiobookshelf.router)
 router.include_router(chaptarr.router)
 router.include_router(download.router)
 router.include_router(indexers.router)
+router.include_router(jellyfin.router)
 router.include_router(logs.router)
 router.include_router(notification.router)
 router.include_router(prowlarr.router)

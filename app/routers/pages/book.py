@@ -10,6 +10,7 @@ from app.internal.audible.similar import list_similar_audible_books
 from app.internal.audible.types import audible_region_type, get_region_from_settings
 from app.internal.audiobookshelf.client import abs_mark_downloaded_flags
 from app.internal.auth.authentication import ABRAuth, DetailedUser
+from app.internal.jellyfin.client import jellyfin_mark_downloaded_flags
 from app.internal.models import AudiobookWithRequests, GroupEnum
 from app.internal.ranking.quality import quality_config
 from app.util.connection import get_connection
@@ -51,6 +52,7 @@ async def book_similar(
     )
     merged = upsert_books(session, books)
     await abs_mark_downloaded_flags(session, client_session, merged)
+    await jellyfin_mark_downloaded_flags(session, client_session, merged)
 
     items = [
         AudiobookWithRequests(

@@ -374,6 +374,57 @@ def install_audiobookshelf(mock: MockServer, prefix: str = "/abs") -> None:
     mock.add("GET", f"{prefix}/api/items/{{id}}/cover", cover)
 
 
+def install_jellyfin(mock: MockServer, prefix: str = "/jellyfin") -> None:
+    async def libraries(_: web.Request) -> web.Response:
+        return web.json_response(
+            [
+                {
+                    "ItemId": "jf-lib-1",
+                    "Name": "Audiobooks",
+                    "CollectionType": "books",
+                }
+            ]
+        )
+
+    async def users(_: web.Request) -> web.Response:
+        return web.json_response(
+            [
+                {
+                    "Id": "jf-user-1",
+                    "Name": "admin",
+                    "Policy": {"IsAdministrator": True},
+                }
+            ]
+        )
+
+    async def items(request: web.Request) -> web.Response:
+        term = request.query.get("searchTerm", "")
+        if term and term.lower() not in {DEFAULT_SEARCH_TERM.lower(), "b00test01"}:
+            return web.json_response({"Items": [], "TotalRecordCount": 0})
+        return web.json_response(
+            {
+                "Items": [
+                    {
+                        "Id": "jf-item-1",
+                        "Name": DEFAULT_SEARCH_TERM,
+                        "Type": "AudioBook",
+                        "ProviderIds": {"Audible": "B00TEST01"},
+                        "Artists": ["Mock Author"],
+                    }
+                ],
+                "TotalRecordCount": 1,
+            }
+        )
+
+    async def refresh(_: web.Request) -> web.Response:
+        return web.Response(status=204)
+
+    mock.add("GET", f"{prefix}/Library/VirtualFolders", libraries)
+    mock.add("GET", f"{prefix}/Users", users)
+    mock.add("GET", f"{prefix}/Users/{{id}}/Items", items)
+    mock.add("POST", f"{prefix}/Library/Refresh", refresh)
+
+
 def install_oidc(mock: MockServer, prefix: str = "/oidc") -> None:
     base = mock.base_url
 

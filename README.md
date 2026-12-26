@@ -31,6 +31,7 @@ Dieser Fork baut auf [markbeep/AudioBookRequest](https://github.com/markbeep/Aud
 | **Startseite** | Mehr Kategorien (u. a. Sci-Fi/Fantasy, Krimi/Thriller, Romance, Kinder) sowie echte Bestseller- und Release-Sortierung für Trending und Neuerscheinungen; Auswahl und eigene Kategorien per Env. |
 | **Downloads** | Erlaubte Sprachen für automatische Downloads und Auswahl eines Prowlarr-Download-Clients pro Grab (für eigene Kategorien/Ordner in Prowlarr). |
 | **Audiobookshelf** | Mehrere Bibliotheken gleichzeitig auswählen; Abgleich, Suche, Import und Scan laufen über alle ausgewählten Bibliotheken. |
+| **Jellyfin** | Alternative Bibliotheksquelle: Jellyfin-URL, API-Schlüssel und eine oder mehrere Bibliotheken auswählen; vorhandene Hörbücher werden über ASIN/Provider-IDs oder Titel/Autor erkannt und als geladen markiert, Scans werden nach Downloads ausgelöst. |
 | **Sessions** | `SameSite=Lax` für Session-Cookies, damit Links von Dashboards oder anderen Apps nicht mehr auf dem Login-Formular landen, obwohl die Session gültig ist. |
 | **Caching** | Stylesheet-URL hängt am Inhalts-Hash (`asset_version`); offene Tabs laden nach einem Deploy automatisch neu, statt neues HTML mit altem CSS zu mischen. |
 | **Docker** | GitHub-Actions-Pipeline baut Multi-Arch-Images (`linux/amd64`, `linux/arm64`) und schiebt sie nach GHCR. |
