@@ -1,186 +1,195 @@
-![GitHub Release](https://img.shields.io/github/v/release/markbeep/AudioBookRequest?style=for-the-badge)
-![Python Version](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fmarkbeep%2FAudioBookRequest%2Fmain%2Fpyproject.toml&style=for-the-badge&logo=python)
-[![Discord](https://img.shields.io/discord/1350874252282171522?style=for-the-badge&logo=discord&link=https%3A%2F%2Fdiscord.gg%2FSsFRXWMg7s)](https://discord.gg/SsFRXWMg7s)
+<p align="center">
+  <img src="media/AudioBookRequestIcon.png" width="120" alt="AudioBookRequest" />
+</p>
 
-![Header](/media/AudioBookRequestIcon.png)
+<h1 align="center">AudioBookRequest — Fork mit Apple-inspirierter Oberfläche</h1>
 
-Your tool for handling audiobook requests on a Plex/Audiobookshelf/Jellyfin instance.
+<p align="center">
+  Hörbuch-Wünsche für Plex, Audiobookshelf &amp; Co. — aufgeräumt, schnell, mobiltauglich und komplett auf Deutsch.
+</p>
 
-If you've heard of Overseer, Ombi, or Jellyseer; this is in the similar vein, <ins>but for audiobooks</ins>.
+<p align="center">
+  <a href="https://github.com/Silverchairmfcu/AudioBookRequest/actions/workflows/build.yaml"><img src="https://github.com/Silverchairmfcu/AudioBookRequest/actions/workflows/build.yaml/badge.svg" alt="Build" /></a>
+  <a href="https://github.com/Silverchairmfcu/AudioBookRequest/pkgs/container/audiobookrequest"><img src="https://img.shields.io/badge/ghcr.io-silverchairmfcu%2Faudiobookrequest-2496ED?logo=docker&amp;logoColor=white" alt="Container Image" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-GPL--3.0-blue" alt="GPL-3.0" /></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&amp;logoColor=white" alt="Python 3.14" /></a>
+</p>
 
-![Search Page](/media/search_page.png)
+Dieser Fork baut auf [markbeep/AudioBookRequest](https://github.com/markbeep/AudioBookRequest) auf und bringt eine neue Oberfläche, vollständige deutsche Übersetzungen, ein echtes Buch-Detail-Sheet und neu strukturierte Admin-Einstellungen mit. Die App bleibt eine Single-Container-Anwendung mit SQLite/Postgres, Prowlarr-/Chaptarr-Anbindung und Audiobookshelf-Integration.
 
-## Table of Contents
+![Startseite im hellen Design](docs/assets/home-desktop.jpg)
 
-- [Motivation](#motivation)
-  - [Features](#features)
-  - [Out of Scope Features](#out-of-scope-features)
-- [Getting Started](#getting-started)
-  - [Quick Start](#quick-start)
-  - [Basic Usage](#basic-usage)
-    - [Auto download](#auto-download)
-    - [Audiobookshelf Integration](#audiobookshelf-integration)
-    - [OpenID Connect](#openid-connect)
-      - [Getting locked out](#getting-locked-out)
-    - [Environment Variables](#environment-variables)
-- [Contributing](#contributing)
-  - [Conventional Commits](#conventional-commits)
-  - [Local Development](#local-development)
-- [Tools](#tools)
+## Was dieser Fork anders macht
 
-# Motivation
+| Bereich | Änderung |
+| --- | --- |
+| **Oberfläche** | Apple-inspiriertes Design: transluzenter Header, mobile Bottom-Tabbar mit Safe-Area, Hero-Panel, horizontale Rails, Hell-/Dunkel-Umschalter, ruhige Typografie und reduzierte Bewegung respektiert `prefers-reduced-motion`. |
+| **Buch-Sheet** | Klick auf ein Cover öffnet ein Detail-Sheet (mobil Bottom-Sheet, Desktop Dialog) mit Cover, Metadaten, Request-Button, Audible-Link, Suchchips, Klappentext, Reihe/Band, Kategorien und ähnlichen Hörbüchern. |
+| **Übersetzung** | Vollständige deutsche UI über `user.language` oder `Accept-Language`; englische Quellstrings als Schlüssel, JSON-Katalog `app/util/locales/de.json`, JinjaX-Global `t()`, übersetzte Toasts, Fehler und HTMX-Fragmente. |
+| **Admin-Einstellungen** | Klare Gruppen (Konto & Zugänge, Bibliothek, System), Seitenköpfe mit Beschreibung, Backend-Auswahl als Auswahlkarten, getrennte Karten für Verbindung/Kategorien/Indexer, Security-Karten, komprimierte Benutzerverwaltung. |
+| **Sessions** | `SameSite=Lax` für Session-Cookies, damit Links von Dashboards oder anderen Apps nicht mehr auf dem Login-Formular landen, obwohl die Session gültig ist. |
+| **Caching** | Stylesheet-URL hängt am Inhalts-Hash (`asset_version`); offene Tabs laden nach einem Deploy automatisch neu, statt neues HTML mit altem CSS zu mischen. |
+| **Docker** | GitHub-Actions-Pipeline baut Multi-Arch-Images (`linux/amd64`, `linux/arm64`) und schiebt sie nach GHCR. |
 
-AudioBookRequest aims to be a simple and lightweight tool for managing audiobook requests for your media server. It should be easy to set up and use, while integrating nicely with other common tools in the \*arr stack. AudioBookRequest serves as as the frontend for you and your friends to easily make audiobook wishlists or create requests in an organized fashion.
+Alle Upstream-Funktionen bleiben erhalten: Audible-Suche, manuelle Wünsche, Wishlist, Prowlarr/Chaptarr als Download-Backend, Audiobookshelf-Abgleich, Benachrichtigungen, OIDC, Logs und REST-API.
 
-It is not intended as a full replacement for Readarr/Chaptarr, but instead intended to be used alongside them.
+## Screenshots
 
-## Features
+| Startseite | Suche |
+| --- | --- |
+| ![Startseite hell](docs/assets/home-desktop.jpg) | ![Suche](docs/assets/search.jpg) |
+| **Buch-Sheet (Desktop)** | **Startseite dunkel** |
+| ![Buch-Sheet](docs/assets/book-sheet-desktop.jpg) | ![Dunkles Design](docs/assets/home-dark.jpg) |
+| **Mobil** | **Buch-Sheet mobil** |
+| <img src="docs/assets/home-mobile.jpg" width="300" alt="Startseite mobil" /> | <img src="docs/assets/book-sheet-mobile.jpg" width="300" alt="Buch-Sheet mobil" /> |
+| **Admin: Download-Backend** | **Admin: Download-Regeln** |
+| ![Download-Backend](docs/assets/settings-download-backend.jpg) | ![Download-Regeln](docs/assets/settings-download-rules.jpg) |
+| **Admin: Sicherheit** | **Admin mobil** |
+| ![Sicherheit](docs/assets/settings-security.jpg) | <img src="docs/assets/settings-mobile.jpg" width="300" alt="Admin mobil" /> |
 
-- Employs the Audible API to make it easy to search for and request audiobooks.
-- Add manual audiobook requests for any books not available on Audible.
-- Easy user management. Only three assignable groups, made to get out of your way.
-- Automatic downloading of requests. Integrate Prowlarr to use all your existing indexer settings and download clients.
-- Send notifications to your favorite notification service (apprise, gotify, discord, ntfy, etc.).
-- Single image deployment. You can deploy and create your first requests in under 5 minutes.
-- SQLite and Postgres support!
-- Lightweight website. No bulky javascript files, allowing you to use the website even on low bandwidth.
-- Mobile friendly. Search for books for accept requests on the go!
+## Schnellstart
 
-## Out of Scope Features
-
-- AudioBookRequest does **not** handle moving, renaming, nor editing metadata after downloads. Instead, ABR supports multiple REST API endpoints that allow for easy interoptability with scripts and other apps.
-  - Combinations:
-    - [ABR MCP Server](https://github.com/spaghetgaming/audiobookrequest-mcp): Allowing AI assistants to search for audiobooks, manage requests, track downloads, get recommendations, and administer your audiobook library.
-    - _Know of or have an app or script that works with ABR? Open an issue and I'll add it here or to the docs._
-  - Alternatives:
-    - [Listenarr](https://github.com/Listenarrs/Listenarr): A more all-in-one approach with built-in file organization.
-    - _I'd love to add more alternatives for ABR here. If you know of any good ones, open an issue!_
-
----
-
-# Getting Started
-
-AudioBookRequest is intended to be deployed using Docker or Kubernetes. For "bare-metal" deployments, read up on [local development](https://github.com/markbeep/AudioBookRequest/wiki/Local-Development) in the wiki.
-
-## Quick Start
-
-Run the image directly:
+Fertiges Multi-Arch-Image von GitHub Container Registry (funktioniert auf amd64-Servern und arm64-Hardware wie Raspberry Pi 4/5 mit 64-Bit-OS):
 
 ```bash
-docker run -p 8000:8000 -v $(pwd)/config:/config ghcr.io/markbeep/audiobookrequest:2
+docker run -d \
+  --name audiobookrequest \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  -v "$(pwd)/config:/config" \
+  -e TZ=Europe/Berlin \
+  -e ABR_APP__DEFAULT_REGION=de \
+  ghcr.io/silverchairmfcu/audiobookrequest:nightly
 ```
 
-Then head to http://localhost:8000.
+Danach `http://localhost:8000` öffnen und beim ersten Start den Root-Admin anlegen (oder über `ABR_APP__INIT_ROOT_USERNAME`/`ABR_APP__INIT_ROOT_PASSWORD` vorbelegen).
 
-**NOTE:** AudioBookRequest uses the `/config` directory inside the container for storing configs and data. Mount that directory locally somewhere to ensure persistent data across restarts.
+Oder mit Compose:
 
-## Basic Usage
+```yaml
+services:
+  audiobookrequest:
+    image: ghcr.io/silverchairmfcu/audiobookrequest:nightly
+    container_name: audiobookrequest
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Berlin
+      - ABR_APP__DEFAULT_REGION=de
+      # - ABR_APP__INIT_ROOT_USERNAME=admin
+      # - ABR_APP__INIT_ROOT_PASSWORD=secret
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config:/config
+```
 
-1. Logging in the first time the login-type and root admin user has to be configured.
-2. Head to `Settings>Users` to create accounts for your friends.
-3. Any user can search for books and request them by clicking the `+` button.
-4. The admin can head to the wishlist to see all the books that have been requested.
+Das Verzeichnis `/config` enthält `db.sqlite` und muss persistent gemountet werden. Eine vollständige Compose-Datei samt Reverse-Proxy-Hinweisen steht in [docs/deployment.md](docs/deployment.md).
 
-### Auto download
+### Images und Tags
 
-Auto-downloading enables requests by `Trusted` and `Admin` users to directly start downloading once requested.
+| Tag | Herkunft | Bedeutung |
+| --- | --- | --- |
+| `nightly` | `main` | Aktueller Stand des Fork-Hauptzweigs, Multi-Arch. |
+| `edge` | `apple-ui-refresh` | Feature-Zweig mit UI-/Doku-Änderungen, Multi-Arch. |
+| `sha-<7 Zeichen>` | jeder Push | Unveränderlicher Tag für exakte Deployments. |
+| `v1.2.3`, `1.2`, `1` | Git-Tag `v1.2.3` | Release-Tags, `latest` zeigt auf das jüngste Release. |
 
-1. Ensure your Prowlarr instance is correctly set up with any indexers and download clients you want. [More info](https://prowlarr.com/).
-2. On Prowlarr, head to `Settings>General` and copy the `API Key`.
-3. On AudioBookRequest, head to `Settings>Prowlarr / Chaptarr`, select `Prowlarr` and enter the API key as well as the base URL of your Prowlarr instance, i.e. `https://prowlarr.example.com`.
-4. Head to `Settings>Download` to configure the automatic download settings:
-   1. Enable `Auto Download` at the top.
-   2. The remaining heuristics determine the ranking of any sources retrieved from Prowlarr.
-   3. Indexer flags allow you to add priorities to certain sources like freeleeches.
+Für produktive Deployments einen unveränderlichen Tag (`sha-...` oder `vX.Y.Z`) pinnen. Die Pipeline läuft auf `main`, `apple-ui-refresh`, `v*`-Tags und manuell per `workflow_dispatch`.
 
-### Audiobookshelf Integration
+## Bedienung
 
-Audiobookshelf (ABS) integration lets ABR:
+- **Entdecken:** Hero mit Suche, persönliche Empfehlungen, beliebte Titel und Kategorien.
+- **Suche:** Audible-Suche mit Sprach-/Regionsfilter und manuellen Wünschen.
+- **Buch-Sheet:** Cover antippen öffnet Details, Klappentext, Reihe/Band, Kategorien und ähnliche Hörbücher; „Hörbuch wünschen“ funktioniert direkt im Sheet, Suchchips springen mit vorbefüllter Suche zu Autor oder Sprecher.
+- **Wunschliste:** offene und erfüllte Wünsche, Quellen aus Prowlarr, Admin-Notizen.
+- **Einstellungen:** Konto (Sprache, Passwort, API-Schlüssel), Benutzer, Download-Backend, Audiobookshelf, Download-Regeln, Indexer-Metadaten, Benachrichtigungen, Sicherheit, Protokolle.
 
-- Check if a book already exists in your ABS library and mark it as downloaded in search results to avoid duplicate requests.
-- Trigger a library scan in ABS when a request is marked as fulfilled in ABR (manual or automatic), so the new item appears quickly.
+Die UI-Sprache folgt der Sprache am Benutzerkonto (`Deutsch` oder `Englisch`), bei leerer Einstellung der Browser-Sprache (`Accept-Language`), sonst Englisch. Die gewählte Sprache filtert zusätzlich Suchergebnisse, Kategorien und Empfehlungen.
 
-Setup steps:
+## Dokumentation
 
-1. In ABS, create an API token for an account with access to your audiobook library (Admin recommended).
-2. In ABR, go to Settings > Audiobookshelf and enter:
+| Dokument | Inhalt |
+| --- | --- |
+| [docs/deployment.md](docs/deployment.md) | Docker, Compose, Reverse Proxy, ARM64, Updates, Backup, Postgres |
+| [docs/configuration.md](docs/configuration.md) | Alle Umgebungsvariablen und Einstellungsseiten im Detail |
+| [docs/architecture.md](docs/architecture.md) | Aufbau, Datenfluss, HTMX/JinjaX, i18n, Buch-Sheet, Datenmodell |
+| [docs/development.md](docs/development.md) | Lokale Entwicklung, Tests, Migrationen, Übersetzungen ergänzen |
+| [docs/build-and-release.md](docs/build-and-release.md) | GitHub-Actions-Pipeline, Multi-Arch-Builds, Tags und Releases |
+| [docs/changes-from-upstream.md](docs/changes-from-upstream.md) | Alle Änderungen gegenüber dem Upstream-Fork im Überblick |
 
-- Base URL of your ABS server (e.g. https://abs.example.com or http://localhost:13378)
-- API Token from step 1
-- Select the target Library
-- Enable “Use ABS to mark existing books as downloaded” if you want ABR to flag existing titles during search.
+## Konfiguration (Auswahl)
 
-Notes:
+Die wichtigsten Umgebungsvariablen (vollständige Liste in [docs/configuration.md](docs/configuration.md)):
 
-- ABR searches ABS by ASIN and by “title + first author” to detect existing books; this is a best-effort match and may not catch every case depending on your metadata.
-- ABS is automatically asked to scan after requests are fulfilled in ABR. ABS typically auto-detects updates, but this helps pick up changes sooner.
+| Variable | Standard | Beschreibung |
+| --- | --- | --- |
+| `ABR_APP__CONFIG_DIR` | `/config` | Verzeichnis für Datenbank und Konfiguration. |
+| `ABR_APP__PORT` | `8000` | HTTP-Port im Container. |
+| `ABR_APP__DEFAULT_REGION` | `us` | Audible-Region (`de`, `us`, `uk`, …). |
+| `ABR_APP__BASE_URL` | leer | Basis-Pfad, wenn ABR unter einer Unter-URL läuft. |
+| `ABR_APP__FORWARDED_ALLOW_IPS` | `127.0.0.1` | Vertrauenswürdige Reverse-Proxy-IPs für Forwarded-Header. |
+| `ABR_APP__INIT_ROOT_USERNAME` / `ABR_APP__INIT_ROOT_PASSWORD` | leer | Legt beim ersten Start den Root-Admin an. |
+| `ABR_APP__FORCE_LOGIN_TYPE` | leer | Erzwingt `forms`, `basic`, `oidc` oder `none`. |
+| `ABR_DB__USE_POSTGRES` | `false` | Postgres statt SQLite verwenden. |
+| `ABR_DB__SQLITE_PATH` | `db.sqlite` | SQLite-Datei relativ zu `CONFIG_DIR` oder absolut. |
+| `ABR_DB__POSTGRES_HOST` / `PORT` / `DB` / `USER` / `PASSWORD` | siehe Doku | Postgres-Verbindung. |
 
-### Chaptarr Integration
+## Entwicklung
 
-When Chaptarr is selected as the download backend, auto-downloads for Audible books are handed to Chaptarr by ASIN instead of going through Prowlarr directly. Chaptarr then searches its indexers, downloads through its download client, and imports and organizes the files into your library.
-
-Setup steps:
-
-1. In Chaptarr, add an audiobook root folder and confirm a quality profile exists.
-2. Copy the API key from Chaptarr's `Settings > General`.
-3. In ABR, go to `Settings > Prowlarr / Chaptarr`, select `Chaptarr`, and enter the base URL (e.g. `http://localhost:8789`) and the API key.
-
-Notes:
-
-- ABR uses only the selected backend. Selecting `Chaptarr` hides the Prowlarr settings, and Prowlarr is then not used by ABR.
-- The torrent sources view is Prowlarr-only, so it is hidden while `Chaptarr` is selected. Manual requests can still be created, but they need the Prowlarr backend to look up and download sources.
-- ABR looks the book up with `GET /api/v1/book/lookup?term=az:<ASIN>&mediaType=audiobook`, adds it with an automatic search enabled, and marks the request as fulfilled once Chaptarr accepts the add.
-- The audiobook root folder and quality/metadata profiles are taken from Chaptarr's effective audiobook defaults, so ABR needs no further configuration.
-- Only Audible ASIN requests are handed off to Chaptarr.
-
-### OpenID Connect
-
-Head to the [OpenID Connect](https://github.com/markbeep/AudioBookRequest/wiki/OpenID-Connect) page in the wiki to learn how to set up OIDC authentication with your favorite auth provider.
-
-### Environment Variables
-
-Head to the [environment variables](https://github.com/markbeep/AudioBookRequest/wiki/Environment-Variables) page in the wiki.
-
----
-
-# Contributing
-
-Please read the [contribution guidelines](?tab=contributing-ov-file) before contributing.
-
-## Conventional Commits
-
-This project uses [Conventional Commits](https://www.conventionalcommits.org) to allow for a more organized commit history and support automated changelog generation. Pull requests will be squashed in most cases (with some exceptions).
-
-## Local Development
-
-Head to the [local development](https://github.com/markbeep/AudioBookRequest/wiki/Local-Development) page in the wiki.
-
-### Local test stack
-
-`docker compose --profile local up` starts ABR alongside Prowlarr, Chaptarr and qBittorrent:
-
-| Service     | URL                   | Notes                                        |
-| ----------- | --------------------- | -------------------------------------------- |
-| ABR         | http://localhost:8000 |                                              |
-| Prowlarr    | http://localhost:9696 |                                              |
-| Chaptarr    | http://localhost:8789 |                                              |
-| qBittorrent | http://localhost:8081 | temporary admin password printed in its logs |
-
-Service config is kept under `./data/<service>` (gitignored); downloads and the test audiobook library live in `./tmp/downloads` and `./tmp/audiobooks` (gitignored). Cross-container URLs are `http://prowlarr:9696` and `http://qbittorrent:8081`; use `http://localhost:<port>` when ABR runs on the host instead of in compose.
-
-To exercise the full Chaptarr flow, configure the stack once with the setup script:
+Voraussetzungen: Python 3.14, [uv](https://docs.astral.sh/uv/), Tailwind CSS CLI 4.1.18 (oder `mise install`), optional Docker für den Test-Stack.
 
 ```bash
-python3 scripts/setup_local_stack.py
+uv sync --all-extras
+curl -sLo static/daisyui.mjs https://github.com/saadeghi/daisyui/releases/latest/download/daisyui.mjs
+curl -sLo static/daisyui-theme.mjs https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.mjs
+curl -sLo /tmp/tailwindcss https://github.com/tailwindlabs/tailwindcss/releases/download/v4.1.18/tailwindcss-linux-x64
+chmod +x /tmp/tailwindcss
+/tmp/tailwindcss -i static/tw.css -o static/globals.css -m
+uv run app/util/fetch_js.py
+uv run alembic upgrade heads
+uv run fastapi dev
 ```
 
-It reads the generated Prowlarr and Chaptarr API keys, sets a known qBittorrent password, adds the Chaptarr audiobook root folder and qBittorrent client, adds The Pirate Bay to Prowlarr, syncs indexers into Chaptarr, and points ABR at Chaptarr with auto-download enabled. The script is idempotent and waits for every service before configuring it. It logs in as `a`/`a`, which the compose stack initializes as the root account on first start (override with `ABR_APP__INIT_ROOT_USERNAME`/`ABR_APP__INIT_ROOT_PASSWORD` before starting if you want different credentials); if an existing `./config` database already has a different account, set `ABR_USER`/`ABR_PASSWORD` for the script.
+Prüfungen:
 
-Requests by trusted/admin users are then handed to Chaptarr and the resulting files appear under `./tmp/audiobooks`.
+```bash
+uv run basedpyright
+uv run djlint templates --extension=jinja --check
+uv run ruff format --check app && uv run ruff check app
+uv run app/util/test_jinjax.py templates/ -g content base_url json_regexp audible_regions version changelog getattr t get_locale asset_version -f toJSstring
+uv run pytest tests
+```
 
-# Tools
+Mehr dazu in [docs/development.md](docs/development.md).
 
-AudioBookRequest builds on top of a some other great open-source tools. A big thanks goes out to these developers.
+## Build und Release
 
-- [Prowlarr](https://github.com/Prowlarr/Prowlarr) - Does a lot of the heavy lifting concerning searching through indexers and forwarding download requests to download clients. Saves me the ordeal of having to reimplement everything again.
-- [External Audible API](https://audible.readthedocs.io/en/latest/misc/external_api.html) - Audible exposes key API endpoints which are used to, for example, search for books.
+Jeder Push auf `main` oder `apple-ui-refresh` sowie jeder `v*`-Tag startet die Pipeline `.github/workflows/build.yaml`:
+
+1. **Test:** Abhängigkeiten installieren, CSS bauen, Typprüfung (`basedpyright`), Lint (`ruff`), Templates (`djlint`, JinjaX) und `pytest`.
+2. **Build:** Multi-Arch-Image mit Buildx/QEMU für `linux/amd64` und `linux/arm64`, Cache über GitHub Actions, Push nach `ghcr.io/silverchairmfcu/audiobookrequest` mit passenden Tags.
+
+Release erstellen:
+
+```bash
+git tag v2.1.0
+git push fork v2.1.0
+```
+
+Die Pipeline veröffentlicht dann `2.1.0`, `2.1`, `2`, `latest` und `sha-<short>`. Details und lokale Buildx-Befehle: [docs/build-and-release.md](docs/build-and-release.md).
+
+## Fork-Strategie und Upstream
+
+- `main` ist der stabile Fork-Stand, `apple-ui-refresh` die Feature-Entwicklung.
+- Fixes, die auch für Upstream interessant sind, können als Pull Request gegen [markbeep/AudioBookRequest](https://github.com/markbeep/AudioBookRequest) gestellt werden. Die Fork-Änderungen sind in [docs/changes-from-upstream.md](docs/changes-from-upstream.md) dokumentiert.
+- Dieses Projekt steht unter **GPL-3.0** (siehe [LICENSE](LICENSE)). Ein Fork und Änderungen sind unter denselben Lizenzbedingungen erlaubt; der Fork bleibt GPL-3.0.
+
+## Danksagung
+
+Danke an [markbeep](https://github.com/markbeep) für AudioBookRequest und an die Projekte, auf denen ABR aufbaut:
+
+- [Prowlarr](https://github.com/Prowlarr/Prowlarr) für Indexer und Download-Clients
+- [Chaptarr](https://github.com/) für die Hörbuch-Backend-Übergabe
+- [Audiobookshelf](https://www.audiobookshelf.org/) für Bibliothek und Abgleich
+- [Audible API](https://audible.readthedocs.io/en/latest/misc/external_api.html) für Suche und Metadaten
+- [FastAPI](https://fastapi.tiangolo.com/), [SQLModel](https://sqlmodel.tiangolo.com/), [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), [daisyUI](https://daisyui.com/) und [Tailwind CSS](https://tailwindcss.com/)

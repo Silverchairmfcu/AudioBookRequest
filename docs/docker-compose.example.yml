@@ -1,0 +1,26 @@
+# Beispiel für eine produktive Compose-Instanz.
+# Verwendung: nach docker-compose.yml kopieren und Werte anpassen.
+services:
+  audiobookrequest:
+    image: ghcr.io/silverchairmfcu/audiobookrequest:nightly
+    container_name: audiobookrequest
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      ABR_APP__DEFAULT_REGION: de
+      ABR_APP__CONFIG_DIR: /config
+      ABR_APP__PORT: "8000"
+      ABR_APP__FORWARDED_ALLOW_IPS: "172.18.0.0/16"
+      # Optional: Root-Admin beim ersten Start anlegen
+      # ABR_APP__INIT_ROOT_USERNAME: admin
+      # ABR_APP__INIT_ROOT_PASSWORD: "changeme"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/auth/login || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
