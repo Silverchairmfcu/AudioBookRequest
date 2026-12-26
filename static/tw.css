@@ -1151,13 +1151,13 @@ html:not([data-theme-mode]) .theme-auto {
 
   /* Main wishlist rows */
   .wishlist-table.has-cover tbody tr {
-    grid-template-columns: 4.25rem auto auto minmax(0, 1fr);
+    grid-template-columns: 4.25rem auto auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "cover title title title"
-      "cover author author author"
-      "cover narrator narrator narrator"
-      "cover year length requested"
-      "actions actions actions actions";
+      "cover title title title title"
+      "cover author author author author"
+      "cover narrator narrator narrator narrator"
+      "cover year length date requested"
+      "actions actions actions actions actions";
   }
 
   .wishlist-table .w-cover {
@@ -1238,7 +1238,10 @@ html:not([data-theme-mode]) .theme-auto {
 
   .wishlist-table .w-date {
     grid-area: date;
-    opacity: 0.75;
+    justify-self: end;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    opacity: 0.65;
   }
 
   .wishlist-table .w-info {
