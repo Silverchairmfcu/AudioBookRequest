@@ -23,6 +23,7 @@ class DownloadSettings(BaseModel):
     name_ratio: int
     title_ratio: int
     indexer_flags: list[IndexerFlag]
+    allowed_languages: list[str] = []
 
 
 @router.get("", response_model=DownloadSettings)
@@ -41,11 +42,13 @@ def get_download_settings(
         name_ratio=quality_config.get_name_exists_ratio(session),
         title_ratio=quality_config.get_title_exists_ratio(session),
         indexer_flags=quality_config.get_indexer_flags(session),
+        allowed_languages=quality_config.get_allowed_languages(session),
     )
 
 
 class UpdateDownloadSettings(BaseModel):
     auto_download: bool
+    allowed_languages: list[str] = []
     flac_range: QualityRange
     m4b_range: QualityRange
     mp3_range: QualityRange
@@ -71,5 +74,6 @@ def update_download_settings(
     quality_config.set_min_seeders(session, body.min_seeders)
     quality_config.set_name_exists_ratio(session, body.name_ratio)
     quality_config.set_title_exists_ratio(session, body.title_ratio)
+    quality_config.set_allowed_languages(session, body.allowed_languages)
 
     return Response(status_code=204)

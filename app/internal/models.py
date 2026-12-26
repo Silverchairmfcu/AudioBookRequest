@@ -81,6 +81,7 @@ class Audiobook(BaseSQLModel, table=True):
         ),
     )
     admin_note: str | None = Field(default=None, sa_column=Column(Text))
+    language: str | None = None
     fulfilled: bool = False
 
     @computed_field

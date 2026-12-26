@@ -78,6 +78,7 @@ class AudibleProduct(BaseModel):
             cover_image=cover_image,
             release_date=release_date,
             runtime_length_min=self.runtime_length_min,
+            language=self.language.lower() if self.language else None,
         )
 
 

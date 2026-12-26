@@ -21,6 +21,7 @@ from app.internal.prowlarr.prowlarr import (
 )
 from app.internal.prowlarr.util import prowlarr_config
 from app.internal.ranking.download_ranking import rank_sources
+from app.internal.ranking.quality import quality_config
 from app.util.db import get_session
 from app.util.log import logger
 
@@ -76,6 +77,22 @@ async def query_sources(
         )
 
     with manage_queried(asin_or_uuid):
+        if start_auto_download and isinstance(book, Audiobook):
+            allowed_languages = quality_config.get_allowed_languages(session)
+            book_language = (book.language or "").lower()
+            if (
+                allowed_languages
+                and book_language
+                and book_language not in allowed_languages
+            ):
+                logger.info(
+                    "Skipping auto download because book language is not allowed",
+                    asin=book.asin,
+                    language=book_language,
+                    allowed_languages=allowed_languages,
+                )
+                start_auto_download = False
+
         # Chaptarr owns download, import and file organization when selected.
         if (
             start_auto_download

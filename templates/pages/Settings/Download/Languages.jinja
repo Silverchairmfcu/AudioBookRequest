@@ -1,0 +1,31 @@
+{#def
+    allowed_languages: list[str] = [],
+#}
+
+<form class="settings-card flex flex-col gap-4"
+      hx-post="{{ base_url }}/settings/download/hx-languages"
+      hx-disabled-elt="find button[type='submit']"
+      hx-target="this">
+    <div>
+        <h2 class="settings-card-title">
+            {{ t("Allowed languages") }}
+        </h2>
+        <p class="settings-card-desc">
+            {{ t("Only start automatic downloads for books in these Audible languages. Leave empty to allow all languages. Separate multiple languages with commas, for example en, de.") }}
+        </p>
+    </div>
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label for="allowed-languages" class="sr-only">
+            {{ t("Allowed languages") }}
+        </label>
+        <input id="allowed-languages"
+               name="languages"
+               type="text"
+               class="input w-full"
+               placeholder="en, de"
+               value="{{ allowed_languages | join(', ') }}" />
+        <button type="submit" class="btn btn-primary shrink-0">
+            {{ t("Save languages") }}
+        </button>
+    </div>
+</form>

@@ -34,6 +34,7 @@ def read_download(
     name_ratio = quality_config.get_name_exists_ratio(session)
     title_ratio = quality_config.get_title_exists_ratio(session)
     flags = quality_config.get_indexer_flags(session)
+    allowed_languages = quality_config.get_allowed_languages(session)
 
     return catalog_response(
         "Settings.Download.Index",
@@ -48,6 +49,7 @@ def read_download(
         name_ratio=name_ratio,
         title_ratio=title_ratio,
         indexer_flags=flags,
+        allowed_languages=allowed_languages,
     )
 
 
@@ -108,6 +110,24 @@ def update_download(
         min_seeders=min_seeders,
         name_ratio=name_ratio,
         title_ratio=title_ratio,
+    )
+
+
+@router.post("/hx-languages")
+def update_allowed_languages(
+    session: Annotated[Session, Depends(get_session)],
+    admin_user: Annotated[DetailedUser, Security(ABRAuth(GroupEnum.admin))],
+    languages: Annotated[str, Form()] = "",
+):
+    parsed = [lang.strip() for lang in languages.replace(" ", ",").split(",")]
+    parsed = [lang for lang in parsed if lang]
+    quality_config.set_allowed_languages(session, parsed)
+    return catalog_response_toast(
+        "Settings.Download.Languages",
+        "Languages updated",
+        "success",
+        locale=user_locale(admin_user),
+        allowed_languages=parsed,
     )
 
 

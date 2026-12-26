@@ -25,6 +25,7 @@ QualityConfigKey = (
         "quality_name_exists_ratio",
         "quality_title_exists_ratio",
         "quality_min_seeders",
+        "quality_allowed_languages",
     ]
 )
 FileFormat = Literal["flac", "m4b", "mp3", "unknown-audio", "unknown"]
@@ -75,6 +76,7 @@ class QualityProfile(StringConfigCache[QualityConfigKey]):
             "quality_name_exists_ratio",
             "quality_title_exists_ratio",
             "quality_min_seeders",
+            "quality_allowed_languages",
         ]
         for key in keys:
             self.delete(session, key)
@@ -144,6 +146,18 @@ class QualityProfile(StringConfigCache[QualityConfigKey]):
 
     def set_min_seeders(self, session: Session, min_seeders: int):
         self.set_int(session, "quality_min_seeders", min_seeders)
+
+    def get_allowed_languages(self, session: Session) -> list[str]:
+        languages = self.get(session, "quality_allowed_languages")
+        if not languages:
+            return []
+        return [lang.strip().lower() for lang in languages.split(",") if lang.strip()]
+
+    def set_allowed_languages(self, session: Session, languages: list[str]):
+        normalized = list(
+            dict.fromkeys(lang.strip().lower() for lang in languages if lang.strip())
+        )
+        self.set(session, "quality_allowed_languages", ",".join(normalized))
 
     def calculate_quality_rank(self, session: Session, file_format: FileFormat) -> int:
         format_order = self.get_format_order(session)

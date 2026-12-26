@@ -242,6 +242,7 @@ def upsert_books(session: Session, books: list[Audiobook]) -> list[Audiobook]:
         cached.cover_image = book.cover_image
         cached.release_date = book.release_date
         cached.runtime_length_min = book.runtime_length_min
+        cached.language = book.language or cached.language
         stored.append(cached)
     session.commit()
     return stored
