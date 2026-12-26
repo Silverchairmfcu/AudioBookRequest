@@ -164,6 +164,12 @@ class AudiobookWishlistResult(BaseModel):
     def requested_by_usernames(self):
         return "\n".join(req.user_username for req in self.requests)
 
+    @property
+    def requested_at(self):
+        if not self.requests:
+            return self.book.release_date
+        return min(req.updated_at for req in self.requests)
+
 
 class ManualBookRequest(BaseSQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)

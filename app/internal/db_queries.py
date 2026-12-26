@@ -21,6 +21,59 @@ class WishlistCounts(BaseModel):
     manual: int
 
 
+WishlistSort = Literal[
+    "title",
+    "author",
+    "narrator",
+    "release",
+    "length",
+    "requested",
+    "requests",
+]
+SortOrder = Literal["asc", "desc"]
+
+
+def get_wishlist_requesters(
+    results: Sequence[AudiobookWishlistResult],
+) -> list[str]:
+    names = {request.user_username for result in results for request in result.requests}
+    return sorted(names, key=str.lower)
+
+
+def filter_and_sort_wishlist(
+    results: Sequence[AudiobookWishlistResult],
+    requested_by: str | None = None,
+    sort: WishlistSort = "requested",
+    order: SortOrder = "desc",
+) -> list[AudiobookWishlistResult]:
+    filtered = [
+        result
+        for result in results
+        if requested_by is None
+        or any(req.user_username == requested_by for req in result.requests)
+    ]
+
+    def key(result: AudiobookWishlistResult):
+        book = result.book
+        match sort:
+            case "title":
+                return (book.title or "").lower()
+            case "author":
+                return (book.authors[0] if book.authors else "").lower()
+            case "narrator":
+                return (book.narrators[0] if book.narrators else "").lower()
+            case "release":
+                return book.release_date
+            case "length":
+                return book.runtime_length_min
+            case "requests":
+                return result.amount_requested
+            case _:
+                return result.requested_at
+
+    return sorted(filtered, key=key, reverse=order == "desc")
+
+
 def get_wishlist_counts(session: Session, user: User | None = None) -> WishlistCounts:
     """
     If a non-admin user is given, only count requests for that user.

@@ -3,10 +3,17 @@
     user: DetailedUser,
     counts: WishlistCounts,
     show_sources: bool,
+    requesters: list[str] = [],
+    sort: str = "requested",
+    order: str = "desc",
+    requested_by: str | None = None,
 #}
 
 <WishlistLayout title="Wishlist" user={{ user }} counts={{ counts }} page="wishlist">
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <Wishlist.Filters user={{ user }} requesters={{ requesters }} sort={{ sort }} order={{ order }} requested_by={{ requested_by }} />
+</div>
 <div class="wishlist-shell overflow-x-auto lg:max-h-[75vh] lg:overflow-y-auto">
-    <Wishlist.Wishlist results={{ results }} user={{ user }} page="wishlist" counts={{ counts }} show_sources={{ show_sources }} />
+    <Wishlist.Wishlist results={{ results }} user={{ user }} page="wishlist" counts={{ counts }} show_sources={{ show_sources }} requesters={{ requesters }} sort={{ sort }} order={{ order }} requested_by={{ requested_by }} />
 </div>
 </WishlistLayout>

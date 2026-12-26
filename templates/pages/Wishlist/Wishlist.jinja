@@ -5,7 +5,16 @@
     counts: WishlistCounts,
     show_sources: bool,
     update_tablist = False, # performs oob replacement for the tablist
+    requesters: list[str] = [],
+    sort: str = "requested",
+    order: str = "desc",
+    requested_by: str | None = None,
 #}
+
+{% set filter_suffix = "&requested_by=" ~ (requested_by | urlencode) if requested_by else "" %}
+{% set sort_suffix = "&sort=" ~ sort ~ "&order=" ~ order ~ filter_suffix %}
+{% set action_query = "?sort=" ~ sort ~ "&order=" ~ order ~ filter_suffix %}
+{% set page_path = "/wishlist/fulfilled" if page.__eq__("fulfilled") else "/wishlist" %}
 
 <table id="book-table-body"
        class="wishlist-table has-cover table table-pin-rows">
@@ -20,22 +29,60 @@
             <th>
             </th>
             <th>
-                {{ t("Title") }}
+                <a preload
+                   class="inline-flex items-center gap-1"
+                   href="{{ base_url }}{{ page_path }}?sort=title&order={{ 'desc' if sort.__eq__("title") and order.__eq__('asc') else 'asc' }}{{ filter_suffix }}">
+                    {{ t("Title") }}
+                    {% if sort.__eq__("title") %}<span aria-hidden="true">{{ "↑" if order.__eq__("asc") else "↓" }}</span>{% endif %}
+                </a>
             </th>
             <th>
-                {{ t("Author") }}
+                <a preload
+                   class="inline-flex items-center gap-1"
+                   href="{{ base_url }}{{ page_path }}?sort=author&order={{ 'desc' if sort.__eq__("author") and order.__eq__('asc') else 'asc' }}{{ filter_suffix }}">
+                    {{ t("Author") }}
+                    {% if sort.__eq__("author") %}<span aria-hidden="true">{{ "↑" if order.__eq__("asc") else "↓" }}</span>{% endif %}
+                </a>
             </th>
             <th>
-                {{ t("Narrator") }}
+                <a preload
+                   class="inline-flex items-center gap-1"
+                   href="{{ base_url }}{{ page_path }}?sort=narrator&order={{ 'desc' if sort.__eq__("narrator") and order.__eq__('asc') else 'asc' }}{{ filter_suffix }}">
+                    {{ t("Narrator") }}
+                    {% if sort.__eq__("narrator") %}<span aria-hidden="true">{{ "↑" if order.__eq__("asc") else "↓" }}</span>{% endif %}
+                </a>
             </th>
             <th>
-                {{ t("Release") }}
+                <a preload
+                   class="inline-flex items-center gap-1"
+                   href="{{ base_url }}{{ page_path }}?sort=release&order={{ 'desc' if sort.__eq__("release") and order.__eq__('asc') else 'asc' }}{{ filter_suffix }}">
+                    {{ t("Release") }}
+                    {% if sort.__eq__("release") %}<span aria-hidden="true">{{ "↑" if order.__eq__("asc") else "↓" }}</span>{% endif %}
+                </a>
             </th>
             <th>
-                {{ t("Length (hrs)") }}
+                <a preload
+                   class="inline-flex items-center gap-1"
+                   href="{{ base_url }}{{ page_path }}?sort=length&order={{ 'desc' if sort.__eq__("length") and order.__eq__('asc') else 'asc' }}{{ filter_suffix }}">
+                    {{ t("Length (hrs)") }}
+                    {% if sort.__eq__("length") %}<span aria-hidden="true">{{ "↑" if order.__eq__("asc") else "↓" }}</span>{% endif %}
+                </a>
             </th>
             <th>
-                {{ t("# Requested") }}
+                <a preload
+                   class="inline-flex items-center gap-1"
+                   href="{{ base_url }}{{ page_path }}?sort=requested&order={{ 'desc' if sort.__eq__("requested") and order.__eq__('asc') else 'asc' }}{{ filter_suffix }}">
+                    {{ t("Date requested") }}
+                    {% if sort.__eq__("requested") %}<span aria-hidden="true">{{ "↑" if order.__eq__("asc") else "↓" }}</span>{% endif %}
+                </a>
+            </th>
+            <th>
+                <a preload
+                   class="inline-flex items-center gap-1"
+                   href="{{ base_url }}{{ page_path }}?sort=requests&order={{ 'desc' if sort.__eq__("requests") and order.__eq__('asc') else 'asc' }}{{ filter_suffix }}">
+                    {{ t("# Requested") }}
+                    {% if sort.__eq__("requests") %}<span aria-hidden="true">{{ "↑" if order.__eq__("asc") else "↓" }}</span>{% endif %}
+                </a>
             </th>
             <th>
             </th>
@@ -44,7 +91,7 @@
     <tbody>
         {% if not results %}
             <tr class="empty-row">
-                <td colspan="9">
+                <td colspan="10">
                     <div class="flex flex-col items-center gap-1.5 py-12 text-center">
                         {% if page.__eq__("wishlist") %}
                             <span class="text-base font-semibold">{{ t("Your wishlist is empty") }}</span>
@@ -127,6 +174,10 @@
                     {{ book.runtime_length_hrs }}<span class="lg:hidden opacity-70">{{ t(" hrs") }}</span>
                 </td>
 
+                <td class="w-date whitespace-nowrap">
+                    {{ result.requested_at.strftime("%Y-%m-%d") }}
+                </td>
+
                 <td class="w-requested" title="{{ result.amount_requested }}">
                     {% if user.is_admin() %}
                         <button class="btn px-1 text-sm"
@@ -172,7 +223,7 @@
                     {% endif %}
                     <button {% if book.fulfilled %}title="{{ t("Fulfilled") }}" class="btn btn-square btn-ghost bg-success text-neutral/20" {% else %} title="{{ t("Automatic Download") }}" class="btn btn-square" {% endif %}
                             {% if not user.can_download() or book.fulfilled %}disabled{% endif %}
-                            hx-post="{{ base_url }}/wishlist/hx-auto-download/{{ book.asin }}"
+                            hx-post="{{ base_url }}/wishlist/hx-auto-download/{{ book.asin }}{{ action_query }}"
                             hx-swap="outerHTML"
                             hx-target="#book-table-body"
                             hx-disabled-elt="this">
@@ -180,7 +231,7 @@
                     </button>
                     <button title="{{ t("Remove") }}"
                             class="btn btn-square"
-                            hx-delete="{{ base_url }}/wishlist/hx-delete/{{ book.asin }}{%- if page.__eq__('fulfilled') -%}?fulfilled=true{%- endif -%}"
+                            hx-delete="{{ base_url }}/wishlist/hx-delete/{{ book.asin }}?fulfilled={% if page.__eq__('fulfilled') %}true{% else %}false{% endif %}&sort={{ sort }}&order={{ order }}{{ filter_suffix }}"
                             hx-swap="outerHTML"
                             hx-target="#book-table-body"
                             hx-disabled-elt="this">
@@ -195,7 +246,7 @@
                     {% else %}
                         <button class="btn btn-square"
                                 title="{{ t("Set as fulfilled") }}"
-                                hx-patch="{{ base_url }}/wishlist/fulfilled/hx-add/{{ book.asin }}"
+                                hx-patch="{{ base_url }}/wishlist/fulfilled/hx-add/{{ book.asin }}{{ action_query }}"
                                 {% if not user.is_admin() %}disabled{% endif %}
                                 hx-swap="outerHTML"
                                 hx-target="#book-table-body"
@@ -217,7 +268,7 @@
                                     {{ t("Admin note for") }} <span class="italic">{{ book.title }}</span>
                                 </h3>
                                 <form class="mt-4"
-                                      hx-put="{{ base_url }}/wishlist/hx-note/{{ book.asin }}"
+                                      hx-put="{{ base_url }}/wishlist/hx-note/{{ book.asin }}{{ action_query }}"
                                       hx-target="#book-table-body"
                                       hx-swap="outerHTML"
                                       hx-disabled-elt="find button[type='submit']">

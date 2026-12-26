@@ -1,0 +1,29 @@
+{#def
+    user: DetailedUser,
+    requesters: list[str] = [],
+    sort: str = "requested",
+    order: str = "desc",
+    requested_by: str | None = None,
+#}
+
+{% if user.is_admin() and requesters %}
+    <form method="get" class="flex flex-wrap items-center gap-2 text-sm">
+        <input type="hidden" name="sort" value="{{ sort }}" />
+        <input type="hidden" name="order" value="{{ order }}" />
+        <label for="wishlist-user-filter" class="opacity-65">{{ t("Requested by") }}</label>
+        <select id="wishlist-user-filter"
+                name="requested_by"
+                class="select select-sm"
+                onchange="this.form.submit()">
+            <option value="">
+                {{ t("All users") }}
+            </option>
+            {% for requester in requesters %}
+                <option value="{{ requester }}"
+                        {% if requester == requested_by %}selected{% endif %}>
+                    {{ requester }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+{% endif %}

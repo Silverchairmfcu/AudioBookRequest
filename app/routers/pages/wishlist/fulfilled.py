@@ -6,12 +6,14 @@ from sqlmodel import Session
 from app.internal.audiobookshelf.client import background_abs_trigger_scan
 from app.internal.audiobookshelf.config import abs_config
 from app.internal.auth.authentication import ABRAuth, DetailedUser
-from app.internal.db_queries import get_wishlist_counts, get_wishlist_results
+from app.internal.db_queries import SortOrder, WishlistSort, get_wishlist_counts
 from app.internal.download_backend import get_download_backend
 from app.internal.models import GroupEnum
 from app.routers.api.requests import mark_fulfilled as api_mark_fulfilled
 from app.util.db import get_session
 from app.util.templates import catalog_response
+
+from .common import wishlist_context
 
 router = APIRouter(prefix="/fulfilled")
 
@@ -20,9 +22,13 @@ router = APIRouter(prefix="/fulfilled")
 async def fulfilled(
     session: Annotated[Session, Depends(get_session)],
     user: Annotated[DetailedUser, Security(ABRAuth())],
+    requested_by: str | None = None,
+    sort: WishlistSort = "requested",
+    order: SortOrder = "desc",
 ):
-    username = None if user.is_admin() else user.username
-    results = get_wishlist_results(session, username, "fulfilled")
+    results, requesters, requested_by = wishlist_context(
+        session, user, "fulfilled", requested_by, sort, order
+    )
     counts = get_wishlist_counts(session, user)
     return catalog_response(
         "Wishlist.Fulfilled",
@@ -30,6 +36,10 @@ async def fulfilled(
         results=results,
         counts=counts,
         show_sources=get_download_backend(session) == "prowlarr",
+        requesters=requesters,
+        sort=sort,
+        order=order,
+        requested_by=requested_by,
     )
 
 
@@ -39,11 +49,15 @@ async def update_fulfilled(
     session: Annotated[Session, Depends(get_session)],
     background_task: BackgroundTasks,
     admin_user: Annotated[DetailedUser, Security(ABRAuth(GroupEnum.admin))],
+    requested_by: str | None = None,
+    sort: WishlistSort = "requested",
+    order: SortOrder = "desc",
 ):
     await api_mark_fulfilled(asin, session, background_task, admin_user)
 
-    username = None if admin_user.is_admin() else admin_user.username
-    results = get_wishlist_results(session, username, "not_fulfilled")
+    results, requesters, requested_by = wishlist_context(
+        session, admin_user, "not_fulfilled", requested_by, sort, order
+    )
     counts = get_wishlist_counts(session, admin_user)
 
     if abs_config.is_valid(session):
@@ -57,4 +71,8 @@ async def update_fulfilled(
         counts=counts,
         show_sources=get_download_backend(session) == "prowlarr",
         update_tablist=True,
+        requesters=requesters,
+        sort=sort,
+        order=order,
+        requested_by=requested_by,
     )
