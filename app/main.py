@@ -1,5 +1,7 @@
+import asyncio
 import json
 from collections.abc import Awaitable, Callable
+from contextlib import asynccontextmanager, suppress
 from typing import cast
 from urllib.parse import quote_plus, urlencode
 
@@ -22,6 +24,7 @@ from app.internal.auth.session_middleware import (
 from app.internal.env_settings import Settings
 from app.internal.models import User
 from app.internal.prowlarr.util import ProwlarrMisconfigured
+from app.internal.release_checker import release_check_loop
 from app.routers import api, pages
 from app.util.db import get_session
 from app.util.fetch_js import fetch_scripts
@@ -41,9 +44,26 @@ with next(get_session()) as session:
     clear_old_book_caches(session)
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    task = (
+        asyncio.create_task(release_check_loop())
+        if Settings().app.release_check_interval_minutes > 0
+        else None
+    )
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
+
 app = FastAPI(
     title="AudioBookRequest",
     debug=Settings().app.debug,
+    lifespan=lifespan,
     openapi_url="/openapi.json" if Settings().app.openapi_enabled else None,
     description="API for AudiobookRequest",
     middleware=[

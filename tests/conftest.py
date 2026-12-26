@@ -25,6 +25,7 @@ os.environ.update(
         "ABR_APP__DEBUG": "false",
         "ABR_APP__OPENAPI_ENABLED": "true",
         "ABR_APP__LOG_LEVEL": "ERROR",
+        "ABR_APP__RELEASE_CHECK_INTERVAL_MINUTES": "0",
     }
 )
 os.chdir(ROOT)
@@ -101,6 +102,7 @@ def _seed() -> None:
                 cover_image=None,
                 release_date=datetime(2020, 1, 1, tzinfo=UTC),
                 runtime_length_min=600,
+                release_notified=True,
                 fulfilled=False,
             )
         )
@@ -114,6 +116,7 @@ def _seed() -> None:
                 cover_image=None,
                 release_date=datetime(2020, 1, 1, tzinfo=UTC),
                 runtime_length_min=300,
+                release_notified=True,
                 fulfilled=True,
             )
         )

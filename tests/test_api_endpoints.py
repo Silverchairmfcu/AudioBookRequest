@@ -732,6 +732,7 @@ def test_openapi_spec(admin_client: TestClient) -> None:
         "onNewRequest",
         "onFulfilled",
         "onFailedFulfillment",
+        "onBookReleased",
     ]
 
     # Response codes match what the handlers return.

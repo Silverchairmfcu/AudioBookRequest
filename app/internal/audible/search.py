@@ -246,6 +246,8 @@ def upsert_books(session: Session, books: list[Audiobook]) -> list[Audiobook]:
         cached.authors = book.authors
         cached.narrators = book.narrators
         cached.cover_image = book.cover_image
+        if cached.release_date != book.release_date:
+            cached.release_notified = False
         cached.release_date = book.release_date
         cached.runtime_length_min = book.runtime_length_min
         cached.language = book.language or cached.language

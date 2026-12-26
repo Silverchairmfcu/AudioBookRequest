@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from aiohttp import ClientSession
@@ -185,6 +186,15 @@ async def create_request(
             asin_or_uuid=asin_or_uuid,
             auto_download=True,
         )
+
+    # A book that is already out should not fire the "released" notification.
+    release_date = book.release_date
+    if release_date.tzinfo is None:
+        release_date = release_date.replace(tzinfo=UTC)
+    if release_date <= datetime.now(UTC):
+        book.release_notified = True
+        session.add(book)
+        session.commit()
 
     # commit() expires the book; reload it so the response has its fields
     session.refresh(book)

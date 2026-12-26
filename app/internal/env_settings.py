@@ -39,6 +39,9 @@ class ApplicationSettings(BaseModel):
     home_custom_categories: str = ""
     """JSON list of custom home categories with key, title, terms, query and optional sort_by."""
 
+    release_check_interval_minutes: int = 60
+    """Interval for checking requested books that have been released. 0 disables the background check."""
+
     force_login_type: str = ""
     """Forces the login type used. If set, the login type cannot be changed in the UI."""
 

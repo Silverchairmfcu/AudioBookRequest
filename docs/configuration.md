@@ -23,6 +23,7 @@ Alle Einstellungen werden über Umgebungsvariablen mit Präfix `ABR_` und doppel
 | `ABR_APP__INIT_ROOT_PASSWORD` | leer | Passwort des Root-Admins beim ersten Start. |
 | `ABR_APP__HOME_CATEGORIES` | leer | Kommagetrennte Keys der Startseiten-Kategorien in Anzeigereihenfolge; leer nutzt die Standardliste. Verfügbar: `trending`, `fiction`, `scifi_fantasy`, `mystery_thriller`, `romance`, `biography`, `business`, `science`, `kids`, `recent_releases`. |
 | `ABR_APP__HOME_CUSTOM_CATEGORIES` | leer | JSON-Liste eigener Kategorien: `[{"key":"horror","title":"Horror","terms":["horror"],"query":"horror","sort_by":"BestSellers"}]`. |
+| `ABR_APP__RELEASE_CHECK_INTERVAL_MINUTES` | `60` | Intervall in Minuten für den Check auf erschienene Wunschbücher (`onBookReleased`-Benachrichtigung). `0` deaktiviert den Hintergrund-Check. |
 
 ### Datenbank (`ABR_DB__*`)
 

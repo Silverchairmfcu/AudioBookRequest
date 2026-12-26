@@ -540,5 +540,6 @@
   "API key": "API-Schlüssel",
   "Use Jellyfin to mark existing books as downloaded": "Vorhandene Bücher über Jellyfin als geladen markieren",
   "When enabled, search results will be checked against Jellyfin and marked as downloaded if found to avoid duplicate requests. Will make search and recommendations slower while the check runs.": "Wenn aktiviert, werden Suchergebnisse gegen Jellyfin geprüft und bei Treffern als geladen markiert, um doppelte Wünsche zu vermeiden. Dadurch werden Suche und Empfehlungen langsamer, solange die Prüfung läuft.",
-  "Matching checks the ASIN in the provider ids first and falls back to normalized title and author matching across the selected libraries.": "Der Abgleich prüft zuerst die ASIN in den Provider-IDs und fällt dann auf normalisierten Titel- und Autorenvergleich über die ausgewählten Bibliotheken zurück."
+  "Matching checks the ASIN in the provider ids first and falls back to normalized title and author matching across the selected libraries.": "Der Abgleich prüft zuerst die ASIN in den Provider-IDs und fällt dann auf normalisierten Titel- und Autorenvergleich über die ausgewählten Bibliotheken zurück.",
+  "onBookReleased": "Buch erschienen"
 }

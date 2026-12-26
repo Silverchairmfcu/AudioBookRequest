@@ -32,6 +32,7 @@ Dieser Fork baut auf [markbeep/AudioBookRequest](https://github.com/markbeep/Aud
 | **Downloads** | Erlaubte Sprachen für automatische Downloads und Auswahl eines Prowlarr-Download-Clients pro Grab (für eigene Kategorien/Ordner in Prowlarr). |
 | **Audiobookshelf** | Mehrere Bibliotheken gleichzeitig auswählen; Abgleich, Suche, Import und Scan laufen über alle ausgewählten Bibliotheken. |
 | **Jellyfin** | Alternative Bibliotheksquelle: Jellyfin-URL, API-Schlüssel und eine oder mehrere Bibliotheken auswählen; vorhandene Hörbücher werden über ASIN/Provider-IDs oder Titel/Autor erkannt und als geladen markiert, Scans werden nach Downloads ausgelöst. |
+| **Benachrichtigungen** | Neuer Event-Trigger `onBookReleased` („Buch erschienen“): periodischer Check der angefragten Hörbücher gegen das Erscheinungsdatum, Benachrichtigung genau einmal pro Buch. Intervall über `ABR_APP__RELEASE_CHECK_INTERVAL_MINUTES`. |
 | **Sessions** | `SameSite=Lax` für Session-Cookies, damit Links von Dashboards oder anderen Apps nicht mehr auf dem Login-Formular landen, obwohl die Session gültig ist. |
 | **Caching** | Stylesheet-URL hängt am Inhalts-Hash (`asset_version`); offene Tabs laden nach einem Deploy automatisch neu, statt neues HTML mit altem CSS zu mischen. |
 | **Docker** | GitHub-Actions-Pipeline baut Multi-Arch-Images (`linux/amd64`, `linux/arm64`) und schiebt sie nach GHCR. |
@@ -137,6 +138,7 @@ Die wichtigsten Umgebungsvariablen (vollständige Liste in [docs/configuration.m
 | `ABR_APP__FORCE_LOGIN_TYPE` | leer | Erzwingt `forms`, `basic`, `oidc` oder `none`. |
 | `ABR_APP__HOME_CATEGORIES` | Standardliste | Kommagetrennte Kategorien-Keys der Startseite (z. B. `trending,scifi_fantasy,kids`). |
 | `ABR_APP__HOME_CUSTOM_CATEGORIES` | leer | JSON-Liste eigener Startseiten-Kategorien mit `key`, `title`, `terms`, `query`, optional `sort_by` (`Relevance`, `BestSellers`, `ReleaseDate`). |
+| `ABR_APP__RELEASE_CHECK_INTERVAL_MINUTES` | `60` | Intervall für den Check auf erschienene Wunschbücher; `0` deaktiviert ihn. |
 | `ABR_DB__USE_POSTGRES` | `false` | Postgres statt SQLite verwenden. |
 | `ABR_DB__SQLITE_PATH` | `db.sqlite` | SQLite-Datei relativ zu `CONFIG_DIR` oder absolut. |
 | `ABR_DB__POSTGRES_HOST` / `PORT` / `DB` / `USER` / `PASSWORD` | siehe Doku | Postgres-Verbindung. |

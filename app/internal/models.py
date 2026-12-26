@@ -82,6 +82,7 @@ class Audiobook(BaseSQLModel, table=True):
     )
     admin_note: str | None = Field(default=None, sa_column=Column(Text))
     language: str | None = None
+    release_notified: bool = False
     fulfilled: bool = False
 
     @computed_field
@@ -265,6 +266,7 @@ class EventEnum(str, Enum):
     on_new_request = "onNewRequest"
     on_fulfilled = "onFulfilled"
     on_failed_fulfillment = "onFailedFulfillment"
+    on_book_released = "onBookReleased"
 
 
 class NotificationBodyTypeEnum(str, Enum):
